@@ -592,48 +592,42 @@ async function sub(t){
 // ກັນ double submit
 const _submitting = {};
 
+// Idempotency Key - ກັນບັນທຶກຊ້ຳ
+function genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+const _doneIds = new Set();
+
 async function doPost(action,order,t,getPm){
-  // ກວດວ່າກຳລັງ submit ຢູ່ບໍ - ຖ້າຢູ່ ຢ່າ submit ຊ້ຳ
-  if(_submitting[t]){
-    tst('ກຳລັງບັນທຶກຢູ່ - ກະລຸນາລໍຖ້າ...', true);
-    return;
-  }
-  _submitting[t] = true;
+  if(_submitting[t]){tst('ກຳລັງບັນທຶກຢູ່ - ລໍຖ້າ...', true);return;}
+  _submitting[t]=true;
+
+  // ສ້າງ unique ID ສຳລັບ request ນີ້
+  const reqId=genId();
+  order.reqId=reqId;
 
   const btn=document.querySelector('#dp-'+t+' .sb2');
   if(btn){btn.disabled=true;btn.textContent='ກຳລັງບັນທຶກ...';}
 
-  // ຕັ້ງ timeout ຖ້າ 15 ວິ ຍັງບໍ່ໄດ້ຜົນ
-  const controller = new AbortController();
-  const timeout = setTimeout(()=>controller.abort(), 15000);
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),20000);
 
   try{
-    const res=await fetch(API,{
-      method:'POST',
-      body:JSON.stringify({action,order}),
-      signal:controller.signal
-    });
+    const res=await fetch(API,{method:'POST',body:JSON.stringify({action,order}),signal:controller.signal});
     clearTimeout(timeout);
     const r=await res.json();
-    if(r.success){
-      const pm=getPm?getPm(r):'';
-      tst('&#10003; ບັນທຶກສຳເລັດ'+pm);
-      resetDP(t);
-      await loadStk();
-      loadRec('transfer');
-    } else {
-      tst('ຜິດພາດ: '+(r.error||''), true);
-    }
+    if(r.success||r.duplicate){
+      _doneIds.add(reqId);
+      if(r.duplicate){tst('&#10003; ບັນທຶກສຳເລັດ (ກັນຊ້ຳ)');}
+      else{const pm=getPm?getPm(r):'';tst('&#10003; ບັນທຶກສຳເລັດ'+pm);}
+      resetDP(t);await loadStk();loadRec('transfer');
+    } else {tst('ຜິດພາດ: '+(r.error||''),true);}
   }catch(err){
     clearTimeout(timeout);
     if(err.name==='AbortError'){
-      tst('ໂຫຼດຊ້າ - ກວດສອບ Sheet ກ່ອນ submit ໃໝ່!', true);
-    } else {
-      tst('ເຊື່ອມຕໍ່ບໍ່ໄດ້ - ກວດ internet', true);
-    }
+      tst('&#9888; ໃຊ້ເວລາດົນ - ກວດ Sheet ກ່ອນ ຢ່າກົດ Save ຊ້ຳ!',true);
+    } else {tst('ເຊື່ອມຕໍ່ບໍ່ໄດ້',true);}
   }finally{
     clearTimeout(timeout);
-    _submitting[t] = false;
+    _submitting[t]=false;
     if(btn){btn.disabled=false;btn.textContent='+ ບັນທຶກ';}
   }
 }
