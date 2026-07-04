@@ -589,19 +589,53 @@ async function sub(t){
   await doPost('sabeoAddTransfer',order,t,r=>r.profit?` (ກຳໄລ ${fmt(r.profit)}&#8365;)`:'' );
 }
 
+// ກັນ double submit
+const _submitting = {};
+
 async function doPost(action,order,t,getPm){
+  // ກວດວ່າກຳລັງ submit ຢູ່ບໍ - ຖ້າຢູ່ ຢ່າ submit ຊ້ຳ
+  if(_submitting[t]){
+    tst('ກຳລັງບັນທຶກຢູ່ - ກະລຸນາລໍຖ້າ...', true);
+    return;
+  }
+  _submitting[t] = true;
+
   const btn=document.querySelector('#dp-'+t+' .sb2');
   if(btn){btn.disabled=true;btn.textContent='ກຳລັງບັນທຶກ...';}
+
+  // ຕັ້ງ timeout ຖ້າ 15 ວິ ຍັງບໍ່ໄດ້ຜົນ
+  const controller = new AbortController();
+  const timeout = setTimeout(()=>controller.abort(), 15000);
+
   try{
-    const res=await fetch(API,{method:'POST',body:JSON.stringify({action,order})});
+    const res=await fetch(API,{
+      method:'POST',
+      body:JSON.stringify({action,order}),
+      signal:controller.signal
+    });
+    clearTimeout(timeout);
     const r=await res.json();
     if(r.success){
       const pm=getPm?getPm(r):'';
       tst('&#10003; ບັນທຶກສຳເລັດ'+pm);
-      resetDP(t);await loadStk();loadRec('transfer');
-    } else tst('ຜິດພາດ: '+(r.error||''),true);
-  }catch{tst('ເຊື່ອມຕໍ່ບໍ່ໄດ້',true);}
-  finally{if(btn){btn.disabled=false;btn.textContent='+ ບັນທຶກ';}}
+      resetDP(t);
+      await loadStk();
+      loadRec('transfer');
+    } else {
+      tst('ຜິດພາດ: '+(r.error||''), true);
+    }
+  }catch(err){
+    clearTimeout(timeout);
+    if(err.name==='AbortError'){
+      tst('ໂຫຼດຊ້າ - ກວດສອບ Sheet ກ່ອນ submit ໃໝ່!', true);
+    } else {
+      tst('ເຊື່ອມຕໍ່ບໍ່ໄດ້ - ກວດ internet', true);
+    }
+  }finally{
+    clearTimeout(timeout);
+    _submitting[t] = false;
+    if(btn){btn.disabled=false;btn.textContent='+ ບັນທຶກ';}
+  }
 }
 
 function resetDP(t){
@@ -615,7 +649,10 @@ function resetDP(t){
 
 // EXPENSE
 function sxc(c){xCur=c;['l','t'].forEach(k=>{const e=document.getElementById('x-c'+k);if(e)e.classList.toggle('on',k===c);});document.getElementById('x-aw').setAttribute('data-u',c==='t'?'&#3647;':'&#8365;');}
+let _expSubmitting=false;
 async function subExp(){
+  if(_expSubmitting){tst('ກຳລັງບັນທຶກຢູ່...',true);return;}
+  _expSubmitting=true;
   const a=unf(document.getElementById('x-amt').value);
   const d=document.getElementById('x-desc').value.trim();
   if(!d||!a){tst('ໃສ່ລາຍລະອຽດ ແລະ ຈຳນວນ',true);return;}
@@ -706,7 +743,16 @@ async function loadCk(){const d=document.getElementById('ck-d').value;const el=d
 
 // INIT
 document.getElementById('x-date').valueAsDate=new Date();
-loadStk();ldr();loadRec('transfer');
+
+// Warmup ping - ໃຫ້ Apps Script ຕື່ນນອນກ່ອນ
+fetch(API+'?action=sabeoBranchList&branch='+BR).catch(()=>{});
+
+// Load ຫຼັງ warmup ສັ້ນໆ
+setTimeout(()=>{
+  loadStk();
+  ldr();
+  loadRec('transfer');
+}, 300);
 </script>
 </body>
 </html>
