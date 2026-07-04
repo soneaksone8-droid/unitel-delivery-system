@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ສະເບົາພອນ v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1412;--ink2:#6b5c57;--bg:#f7f3ef;--panel:#fff;--line:#e8ddd6;--green:#146356;--green2:#0f4a3f;--gt:#e8f4f1;--red:#a01e22;--rt:#fbe9e9;--gold:#b8860b;--gdt:#fdf6e3;--blue:#1a5276;--bt:#eaf2fb;--warn:#c0392b;--good:#1a7a4a;--r:14px;--rs:9px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans Lao","Noto Sans",sans-serif;min-height:100vh;padding-bottom:60px;}
+header{background:linear-gradient(135deg,var(--green2),var(--green));padding:16px;color:#fff;}
+.hi{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;}
+.hb{display:flex;align-items:center;gap:10px;}
+.hl{width:36px;height:36px;background:rgba(255,255,255,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:1.5px solid rgba(255,255,255,.3);}
+.hn{font-size:17px;font-weight:700;}
+.hs{font-size:10px;opacity:.7;text-transform:uppercase;font-family:"JetBrains Mono",monospace;}
+.hstock{background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);border-radius:99px;padding:6px 12px;font-size:11.5px;font-weight:700;font-family:"JetBrains Mono",monospace;}
+.hstock.low{background:rgba(192,57,43,.4);}
+.wrap{max-width:640px;margin:0 auto;padding:0 12px;}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:640px;margin:0 auto;padding:10px 12px 0;}
+.nb{background:var(--panel);border:1.5px solid var(--line);border-radius:var(--rs);padding:10px 4px;text-align:center;cursor:pointer;font-size:11.5px;font-weight:700;color:var(--ink2);}
+.nb .ni{font-size:16px;display:block;margin-bottom:2px;}
+.nb.active{border-color:var(--green);background:var(--gt);color:var(--green2);}
+.urow{display:flex;gap:8px;margin-top:10px;}
+.ub{flex:1;background:var(--panel);border:1.5px solid var(--line);border-radius:var(--rs);padding:10px;font-size:11.5px;font-weight:700;color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;font-family:"Noto Sans Lao","Noto Sans",sans-serif;}
+.ub:hover{border-color:var(--green);color:var(--green2);}
+.card{background:var(--panel);border-radius:var(--r);border:1px solid var(--line);margin-top:10px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.06);}
+.ch{padding:14px 16px 12px;border-bottom:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between;}
+.ch h2{font-size:15px;font-weight:700;}
+.cb{padding:14px 16px 16px;}
+.txg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:2px;}
+.tb{border:2px solid var(--line);background:#fff;border-radius:var(--rs);padding:12px 8px;text-align:center;cursor:pointer;transition:.15s;}
+.tb:active{transform:scale(.97);}
+.tb .ti{font-size:18px;display:block;margin-bottom:3px;}
+.tb .tl{font-size:12.5px;font-weight:700;display:block;line-height:1.3;}
+.tb .ts{font-size:10px;color:var(--ink2);display:block;margin-top:2px;}
+.tb.sg{border-color:var(--green);background:var(--gt);}
+.tb.sr{border-color:var(--red);background:var(--rt);}
+.tb.sb{border-color:var(--blue);background:var(--bt);}
+.tb.sgd{border-color:var(--gold);background:var(--gdt);}
+.dp{display:none;}
+.dp.show{display:block;}
+.sl{font-size:10.5px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.8px;margin:14px 0 7px;display:flex;align-items:center;gap:8px;}
+.sl::after{content:"";flex:1;height:1px;background:var(--line);}
+.chs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.ch2{flex:1;min-width:55px;border:1.5px solid var(--line);background:#fff;border-radius:7px;padding:8px 4px;text-align:center;cursor:pointer;font-size:12px;font-weight:700;color:var(--ink2);transition:.12s;}
+.ch2.on{border-color:var(--green);background:var(--gt);color:var(--green2);}
+.f{margin-bottom:12px;}
+.f label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:5px;}
+.f label .r{color:var(--warn);margin-left:2px;}
+.f input,.f select,.f textarea{width:100%;border:1.5px solid var(--line);border-radius:var(--rs);padding:10px 12px;font-size:14px;font-family:"Noto Sans Lao","Noto Sans",sans-serif;color:var(--ink);background:#fff;}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--gt);}
+.f input.m{font-family:"JetBrains Mono",monospace;font-weight:600;}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.aw{position:relative;}
+.aw input{padding-right:44px;font-family:"JetBrains Mono",monospace;font-weight:600;}
+.aw::after{content:attr(data-u);position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:10px;color:#aaa;font-weight:700;font-family:"JetBrains Mono",monospace;}
+.fr{display:grid;grid-template-columns:1fr 80px;gap:8px;margin-bottom:12px;}
+.fr input{width:100%;border:1.5px solid var(--line);border-radius:var(--rs);padding:10px 12px;font-size:14px;font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--ink);background:#fff;}
+.fr input:focus{outline:none;border-color:var(--green);}
+.fcc{display:flex;gap:5px;}
+.fcb{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:7px;padding:8px 4px;font-size:12px;font-weight:700;color:var(--ink2);cursor:pointer;text-align:center;}
+.fcb.on{border-color:var(--green);background:var(--gt);color:var(--green2);}
+.ftr{display:flex;gap:6px;margin-bottom:12px;}
+.ftb{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:7px;padding:8px 6px;font-size:11.5px;font-weight:700;color:var(--ink2);cursor:pointer;text-align:center;line-height:1.4;}
+.ftb.on{border-color:var(--gold);background:var(--gdt);color:var(--gold);}
+.exn{background:var(--gdt);border:1.5px solid #e8d9ab;border-radius:var(--rs);padding:8px 12px;margin-bottom:10px;font-size:12px;font-weight:700;color:#8a6315;}
+.pv{background:var(--gt);border:1.5px solid #b2d8ce;border-radius:var(--rs);padding:12px 14px;margin-bottom:12px;display:none;}
+.pv.show{display:block;}
+.pvt{font-size:10.5px;font-weight:700;color:var(--green2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.pr{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;border-bottom:1px dashed #c5e0d8;}
+.pr:last-child{border-bottom:none;padding-top:7px;font-size:14px;font-weight:700;color:var(--green2);}
+.pr .pl{color:#2a6b56;}
+.pr .pval{font-family:"JetBrains Mono",monospace;font-weight:700;}
+.sb2{width:100%;background:var(--green);color:#fff;border:none;border-radius:var(--rs);padding:14px;font-size:15px;font-weight:700;font-family:"Noto Sans Lao","Noto Sans",sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 18px -6px var(--green);}
+.sb2:disabled{opacity:.5;cursor:not-allowed;}
+.sb2:active{transform:scale(.985);}
+.rs{margin-top:18px;}
+.rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.rt2{font-size:12px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.8px;}
+.ra{font-size:12px;font-weight:700;color:var(--green);background:none;border:none;cursor:pointer;font-family:"Noto Sans Lao","Noto Sans",sans-serif;}
+.ri{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:var(--rs);padding:11px 13px;margin-bottom:7px;display:flex;align-items:center;gap:11px;}
+.ric{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.rim{flex:1;min-width:0;}
+.rin{font-size:13px;font-weight:700;}
+.rme{font-size:11px;color:var(--ink2);margin-top:1px;}
+.ramt{text-align:right;flex-shrink:0;}
+.rnum{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13px;color:var(--good);}
+.runit{font-size:10px;color:var(--ink2);}
+.sk{background:var(--panel);border:1px solid var(--line);border-radius:var(--rs);height:52px;margin-bottom:7px;background-image:linear-gradient(90deg,#eee 0,#e4e4e4 40px,#eee 80px);background-size:500px;animation:sk2 1.3s infinite linear;}
+@keyframes sk2{from{background-position:-250px 0;}to{background-position:250px 0;}}
+.ep{text-align:center;padding:28px;color:var(--ink2);font-size:13px;}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;font-size:13.5px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.34,1.56,.64,1);z-index:99;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.err{background:var(--warn);}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px);}
+.ov.show{display:flex;}
+.mo{background:#fff;width:100%;max-width:560px;max-height:88vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;animation:mup .22s ease;}
+@media(min-width:600px){.ov{align-items:center;}.mo{border-radius:18px;max-height:85vh;}}
+@keyframes mup{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line);flex-shrink:0;}
+.mh h3{font-size:15.5px;font-weight:700;}
+.mc{width:30px;height:30px;border-radius:8px;border:none;background:var(--bg);color:var(--ink2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.mb{padding:18px;overflow-y:auto;}
+.lb{background:var(--rt);border:1.5px solid #f0bdb6;border-radius:var(--rs);padding:12px 14px;margin-bottom:10px;display:flex;align-items:flex-start;gap:10px;}
+.lt{font-size:12.5px;color:#7a1e18;line-height:1.5;}
+.lt b{display:block;font-size:13px;margin-bottom:2px;}
+.ur{display:flex;gap:7px;}
+.ur input{flex:1;border:1.5px solid var(--line);border-radius:var(--rs);padding:10px 12px;font-size:14px;font-family:"JetBrains Mono",monospace;color:var(--ink);background:#fff;}
+.ub2{background:var(--red);color:#fff;border:none;border-radius:var(--rs);padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:"Noto Sans Lao","Noto Sans",sans-serif;}
+.cd{display:flex;align-items:flex-start;gap:10px;background:var(--bg);border:1.5px solid var(--line);border-radius:var(--rs);padding:12px 14px;margin-bottom:12px;cursor:pointer;}
+.cd input[type=checkbox]{width:17px;height:17px;flex-shrink:0;margin-top:1px;accent-color:var(--green);}
+.cd span{font-size:11.5px;color:var(--ink2);line-height:1.5;}
+.wg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.wi{background:var(--bg);border:1px solid var(--line);border-radius:var(--rs);padding:11px 13px;}
+.wil{font-size:11px;font-weight:700;color:var(--ink2);margin-bottom:6px;}
+.wie{font-size:11.5px;color:var(--ink2);}
+.wie b{font-family:"JetBrains Mono",monospace;color:var(--ink);}
+.wd{margin-top:5px;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;}
+.wd.ok{color:var(--good);}
+.wd.ng{color:var(--warn);}
+.wd.nd{color:var(--ink2);font-size:11px;font-family:"Noto Sans Lao","Noto Sans",sans-serif;font-weight:400;}
+.rhi{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12px;}
+.rhi:last-child{border-bottom:none;}
+.rhd{font-family:"JetBrains Mono",monospace;font-weight:700;}
+.rhr{display:flex;gap:12px;color:var(--ink2);}
+.rhr b{font-family:"JetBrains Mono",monospace;color:var(--ink);}
+@media(max-width:400px){.fg{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hi">
+    <div class="hb"><div class="hl">ສພ</div><div><div class="hn">ສະເບົາພອນ</div><div class="hs">ສາຂານາວເໜືອ</div></div></div>
+    <div class="hstock" id="stk">&#3647; &#8212;</div>
+  </div>
+</header>
+<div class="nav">
+  <button class="nb active" data-tab="tx" onclick="sw('tx')"><span class="ni">&#128184;</span>ທຸລະກຳ</button>
+  <button class="nb" data-tab="exp" onclick="sw('exp')"><span class="ni">&#129534;</span>ລາຍຈ່າຍ</button>
+  <button class="nb" data-tab="hist" onclick="sw('hist')"><span class="ni">&#128203;</span>ລາຍການ</button>
+</div>
+<div class="wrap">
+  <div class="urow">
+    <button class="ub" onclick="om('rate')">&#128200; ຕັ້ງເລດ</button>
+    <button class="ub" onclick="om('op')">&#128188; ຍອດຕັ້ງຕົ້ນ</button>
+    <button class="ub" onclick="om('ck')">&#10003; ກວດເງິນ</button>
+  </div>
+
+  <!-- TAB TX -->
+  <div id="tab-tx">
+    <div class="card">
+      <div class="ch"><h2>ເລືອກປະເພດ</h2></div>
+      <div class="cb">
+        <div class="txg">
+          <div class="tb" data-t="th2la" onclick="sTx(this)"><span class="ti">&#127481;&#127469;&#8594;&#127473;&#127462;</span><span class="tl">ໄທ &#8594; ລາວ</span><span class="ts">ໂອນ&#3647;ເຂົ້າ, ຮ້ານຈ່າຍ</span></div>
+          <div class="tb" data-t="la2th" onclick="sTx(this)"><span class="ti">&#127473;&#127462;&#8594;&#127481;&#127469;</span><span class="tl">ລາວ &#8594; ໄທ</span><span class="ts">ຈ່າຍໜ້າຮ້ານ, ໂອນ&#3647;</span></div>
+          <div class="tb" data-t="la2la" onclick="sTx(this)"><span class="ti">&#127473;&#127462;&#8594;&#127473;&#127462;</span><span class="tl">ລາວ &#8594; ລາວ</span><span class="ts">ສົດ&#8365; &#8594; ໂອນ&#8365;ລາວ</span></div>
+          <div class="tb" data-t="wd" onclick="sTx(this)"><span class="ti">&#127975;</span><span class="tl">ຖອນ&#8365;ສົດ</span><span class="ts">ໂອນ&#8365; &#8594; ຮ້ານໃຫ້ສົດ</span></div>
+          <div class="tb" data-t="thbla" onclick="sTx(this)"><span class="ti">&#3647;&#127473;&#127462;</span><span class="tl">ໂອນ&#3647;ລາວ</span><span class="ts">ຈ່າຍ &#8594; ໂອນ&#3647;ບັນຊີລາວ</span></div>
+          <div class="tb" data-t="buy" onclick="sTx(this)"><span class="ti">&#128177;</span><span class="tl">ຊື້ບາດ</span><span class="ts">ຮ້ານຮັບ&#3647;, ຈ່າຍ&#8365;</span></div>
+          <div class="tb" data-t="sell" onclick="sTx(this)"><span class="ti">&#128177;</span><span class="tl">ຂາຍບາດ</span><span class="ts">ຮ້ານຮັບ&#8365;, ຈ່າຍ&#3647;</span></div>
+        </div>
+
+        <!-- DP: ໄທ->ລາວ -->
+        <div class="dp" id="dp-th2la">
+          <div class="sl">ຜູ້ຮັບໄດ້ຫຍັງ</div>
+          <div class="chs" id="c-th2la-out">
+            <div class="ch2" data-v="ct" onclick="sc(this,'th2la-out')">ສົດ&#3647;</div>
+            <div class="ch2" data-v="cl" onclick="sc(this,'th2la-out')">ສົດ&#8365;</div>
+            <div class="ch2" data-v="bt" onclick="sc(this,'th2la-out')">ໂອນ&#3647;ລາວ</div>
+            <div class="ch2" data-v="bl" onclick="sc(this,'th2la-out')">ໂອນ&#8365;ລາວ</div>
+          </div>
+          <div id="ex-th2la" style="display:none">
+            <div class="exn">&#128177; ຮັບ&#8365; &#8212; ໃສ່ເລດຂາຍ&#3647; (&#8365;/&#3647;) <span id="ref-th2la" style="font-weight:400;color:#b8960c;"></span></div>
+            <div class="f"><div class="aw" data-u="&#8365;/&#3647;"><input type="text" id="th2la-rate" class="mfmt" inputmode="numeric" placeholder="615"></div></div>
+          </div>
+          <div class="fg">
+            <div class="f"><label>ວັນທີ <span class="r">*</span></label><input type="date" id="th2la-date"></div>
+            <div class="f"><label id="th2la-aml">ຈຳນວນ&#3647; (Slip) <span class="r">*</span></label><div class="aw" id="th2la-aw" data-u="THB"><input type="text" id="th2la-amt" class="mfmt" inputmode="numeric" placeholder="0"></div></div>
+          </div>
+          <div class="sl">ຄ່າທຳນຽມ</div>
+          <div class="fr"><input type="text" id="th2la-fee" class="mfmt" inputmode="numeric" placeholder="0"><div class="fcc"><div class="fcb on" id="th2la-fl" onclick="sfc(this,'th2la','l')">&#8365;</div><div class="fcb" id="th2la-ft" onclick="sfc(this,'th2la','t')">&#3647;</div></div></div>
+          <div class="ftr"><div class="ftb on" id="th2la-fa" onclick="sft(this,'th2la','a')">ຈ່າຍແຍກ<br><small>ຜູ້ຮັບໄດ້ເຕັມ</small></div><div class="ftb" id="th2la-fd" onclick="sft(this,'th2la','d')">ຫັກໃນ<br><small>ຜູ້ຮັບໄດ້ຫຼຸດ</small></div></div>
+          <div class="f"><label>ໝາຍເຫດ</label><textarea id="th2la-note" rows="2" placeholder="ບັນທຶກ (ຖ້າມີ)"></textarea></div>
+          <button class="sb2" onclick="sub('th2la')">+ ບັນທຶກ</button>
+        </div>
+
+        <!-- DP: ລາວ->ໄທ -->
+        <div class="dp" id="dp-la2th">
+          <div class="sl">ລູກຄ້າຈ່າຍດ້ວຍ</div>
+          <div class="chs" id="c-la2th-in">
+            <div class="ch2" data-v="ct" onclick="sc(this,'la2th-in')">ສົດ&#3647;</div>
+            <div class="ch2" data-v="cl" onclick="sc(this,'la2th-in')">ສົດ&#8365;</div>
+            <div class="ch2" data-v="bt" onclick="sc(this,'la2th-in')">ໂອນ&#3647;</div>
+            <div class="ch2" data-v="bl" onclick="sc(this,'la2th-in')">ໂອນ&#8365;</div>
+          </div>
+          <div id="ex-la2th" style="display:none">
+            <div class="exn">&#128177; ຈ່າຍ&#8365; &#8212; ໃສ່ເລດຂາຍ&#3647; (&#8365;/&#3647;) <span id="ref-la2th" style="font-weight:400;color:#b8960c;"></span></div>
+            <div class="f"><div class="aw" data-u="&#8365;/&#3647;"><input type="text" id="la2th-rate" class="mfmt" inputmode="numeric" placeholder="615"></div></div>
+          </div>
+          <div class="fg">
+            <div class="f"><label>ວັນທີ <span class="r">*</span></label><input type="date" id="la2th-date"></div>
+            <div class="f"><label>ຈຳນວນ&#3647; (ໂອນອອກ) <span class="r">*</span></label><div class="aw" data-u="THB"><input type="text" id="la2th-amt" class="mfmt" inputmode="numeric" placeholder="0"></div></div>
+          </div>
+          <div class="sl">ຄ່າທຳນຽມ</div>
+          <div class="fr"><input type="text" id="la2th-fee" class="mfmt" inputmode="numeric" placeholder="0"><div class="fcc"><div class="fcb on" id="la2th-fl" onclick="sfc(this,'la2th','l')">&#8365;</div><div class="fcb" id="la2th-ft" onclick="sfc(this,'la2th','t')">&#3647;</div></div></div>
+          <div class="ftr"><div class="ftb on" id="la2th-fa" onclick="sft(this,'la2th','a')">ຈ່າຍແຍກ</div><div class="ftb" id="la2th-fd" onclick="sft(this,'la2th','d')">ຫັກໃນ</div></div>
+          <div class="f"><label>ໝາຍເຫດ</label><textarea id="la2th-note" rows="2" placeholder="ບັນທຶກ (ຖ້າມີ)"></textarea></div>
+          <button class="sb2" onclick="sub('la2th')">+ ບັນທຶກ</button>
+        </div>
+
+        <!-- DP: ລາວ->ລາວ -->
+        <div class="dp" id="dp-la2la">
+          <div style="background:var(--bt);border:1.5px solid #aac8e8;border-radius:var(--rs);padding:9px 12px;margin-bottom:12px;font-size:12px;color:var(--blue);">ລູກຄ້າໃຫ້ <b>ສົດ&#8365;</b> &#8594; ຮ້ານ<b>ໂອນ&#8365;ລາວ</b></div>
+          <div class="fg">
+            <div class="f"><label>ວັນທີ <span class="r">*</span></label><input type="date" id="la2la-date"></div>
+            <div class="f"><label>ຈຳນວນ&#8365; <span class="r">*</span></label><div class="aw" data-u="&#8365;"><input type="text" id="la2la-amt" class="mfmt" inputmode="numeric" placeholder="0"></div></div>
+          </div>
+          <div class="sl">ຄ່າທຳນຽມ</div>
+          <div class="fr"><input type="text" id="la2la-fee" class="mfmt" inputmode="numeric" placeholder="0"><div class="fcc"><div class="fcb on" id="la2la-fl" onclick="sfc(this,'la2la','l')">&#8365;</div><div class="fcb" id="la2la-ft" onclick="sfc(this,'la2la','t')">&#3647;</div></div></div>
+          <div class="ftr"><div class="ftb on" id="la2la-fa" onclick="sft(this,'la2la','a')">ຈ່າຍແຍກ</div><div class="ftb" id="la2la-fd" onclick="sft(this,'la2la','d')">ຫັກໃນ</div></div>
+          <div class="f"><label>ໝາຍເຫດ</label><textarea id="la2la-note" rows="2" placeholder="ບັນທຶກ (ຖ້າມີ)"></textarea></div>
+          <button class="sb2" onclick="sub('la2la')">+ ບັນທຶກ</button>
+        </div>
+
+        <!-- DP: ຖອນ -->
+        <div class="dp" id="dp-wd">
+          <div style="background:var(--bt);border:1.5px solid #aac8e8;border-radius:var(--rs);padding:9px 12px;margin-bottom:12px;font-size:12px;color:var(--blue);">ລູກຄ້າ<b>ໂອນ&#8365;</b>ເຂົ້າ &#8594; ຮ້ານໃຫ້<b>ສົດ&#8365;</b></div>
+          <div class="fg">
+            <div class="f"><label>ວັນທີ <span class="r">*</span></label><input type="date" id="wd-date"></div>
+            <div class="f"><label>ຈຳນວນ&#8365; <span class="r">*</span></label><div class="aw" data-u="&#8365;"><input type="text" id="wd-amt" class="mfmt" inputmode="numeric" placeholder="0"></div></div>
+          </div>
+          <div class="sl">ຄ່າທຳນຽມ</div>
+          <div class="fr"><input type="text" id="wd-fee" class="mfmt" inputmode="numeric" placeholder="0"><div class="fcc"><div class="fcb on" id="wd-fl" onclick="sfc(this,'wd','l')">&#8365;</div><div class="fcb" id="wd-ft" onclick="sfc(this,'wd','t')">&#3647;</div></div></div>
+          <div class="ftr"><div class="ftb on" id="wd-fa" onclick="sft(this,'wd','a')">ຈ່າຍແຍກ</div><div class="ftb" id="wd-fd" onclick="sft(this,'wd','d')">ຫັກໃນ</div></div>
+          <div class="f"><label>ໝາຍເຫດ</label><textarea id="wd-note" rows="2" placeholder="ບັນທຶກ (ຖ້າມີ)"></textarea></div>
+          <button class="sb2" onclick="sub('wd')">+ ບັນທຶກ</button>
+        </div>
+
+        <!-- DP: ໂອນ&#3647;ລາວ -->
+        <div class="dp" id="dp-thbla">
+          <div class="sl">ລູກຄ້າຈ່າຍດ້ວຍ</div>
+          <div class="chs" id="c-thbla-in">
+            <div class="ch2" data-v="ct" onclick="sc(this,'thbla-in')">ສົດ&#3647;</div>
+            <div class="ch2" data-v="cl" onclick="sc(this,'thbla-in')">ສົດ&#8365;</div>
+            <div class="ch2" data-v="bl" onclick="sc(this,'thbla-in')">ໂອນ&#8365;ລາວ</div>
+            <div class="ch2" data-v="btt" onclick="sc(this,'thbla-in')">ໂອນ&#3647;ໄທ</div>
+          </div>
+          <div id="ex-thbla" style="display:none">
+            <div class="exn">&#128177; ຈ່າຍ&#8365; &#8212; ໃສ່ເລດ (&#8365;/&#3647;) <span id="ref-thbla" style="font-weight:400;color:#b8960c;"></span></div>
+            <div class="f"><div class="aw" data-u="&#8365;/&#3647;"><input type="text" id="thbla-rate" class="mfmt" inputmode="numeric" placeholder="615"></div></div>
+          </div>
+          <div class="fg">
+            <div class="f"><label>ວັນທີ <span class="r">*</span></label><input type="date" id="thbla-date"></div>
+            <div class="f"><label>ຈຳນວນ&#3647; (ໂອນ) <span class="r">*</span></label><div class="aw" data-u="THB"><input type="text" id="thbla-amt" class="mfmt" inputmode="numeric" placeholder="0"></div></div>
+          </div>
+          <div class="sl">ຄ່າທຳນຽມ</div>
+          <div class="fr"><input type="text" id="thbla-fee" class="mfmt" inputmode="numeric" placeholder="0"><div class="fcc"><div class="fcb on" id="thbla-fl" onclick="sfc(this,'thbla','l')">&#8365;</div><div class="fcb" id="thbla-ft" onclick="sfc(this,'thbla','t')">&#3647;</div></div></div>
+          <div class="ftr"><div class="ftb on" id="thbla-fa" onclick="sft(this,'thbla','a')">ຈ່າຍແຍກ</div><div class="ftb" id="thbla-fd" onclick="sft(this,'thbla','d')">ຫັກໃນ</div></div>
+          <div class="f"><label>ໝາຍເຫດ</label><textarea id="thbla-note" rows="2" placeholder="ບັນທຶກ (ຖ້າມີ)"></textarea></div>
+          <button class="sb2" onclick="sub('thbla')">+ ບັນທຶກ</button>
+        </div>
+
+        <!-- DP: ຊື້ບາດ -->
+        <div class="dp" id="dp-buy">
+          <div class="sl">ລູກຄ້າຈ່າຍ&#3647;ດ້ວຍ</div>
+          <div class="chs" id="c-buy-in">
+            <div class="ch2" data-v="ct" onclick="sc(this,'buy-in')">ສົດ&#3647;</div>
+            <div class="ch2" data-v="bt" onclick="sc(this,'buy-in')">ໂອນ&#3647;ລາວ</div>
+            <div class="ch2" data-v="btt" onclick="sc(this,'buy-in')">ໂອນ&#3647;ໄທ</div>
+          </div>
+          <div class="sl">ຮ້ານຈ່າຍ&#8365;ດ້ວຍ</div>
+          <div class="chs" id="c-buy-out">
+            <div class="ch2" data-v="cl" onclick="sc(this,'buy-out')">ສົດ&#8365;</div>
+            <div class="ch2" data-v="bl" onclick="sc(this,'buy-out')">ໂອນ&#8365;</div>
+          </div>
+          <div class="fg">
+            <div class="f"><label>ວັນທີ <span class="r">*</span></label><input type="date" id="buy-date"></div>
+            <div class="f"><label>ຈຳນວນ&#3647; <span class="r">*</span></label><div class="aw" data-u="THB"><input type="text" id="buy-amt" class="mfmt" inputmode="numeric" placeholder="0"></div></div>
+          </div>
+          <div class="f"><label>ເລດຊື້ (&#8365;/&#3647;) <span class="r">*</span></label>
+            <div class="aw" data-u="&#8365;/&#3647;"><input type="text" id="buy-rate" class="mfmt" inputmode="numeric" placeholder="605"></div>
+            <div style="font-size:11px;color:var(--ink2);margin-top:4px;">ຕົ້ນທຶນສະເລ່ຍ: <b id="buy-ac" style="font-family:'JetBrains Mono',monospace;">&#8212;</b></div>
+          </div>
+          <div class="sl">ຄ່າທຳນຽມ (ຖ້າມີ)</div>
+          <div class="fr"><input type="text" id="buy-fee" class="mfmt" inputmode="numeric" placeholder="0"><div class="fcc"><div class="fcb on" id="buy-fl" onclick="sfc(this,'buy','l')">&#8365;</div><div class="fcb" id="buy-ft" onclick="sfc(this,'buy','t')">&#3647;</div></div></div>
+          <div class="pv" id="pv-buy"></div>
+          <div class="f"><label>ໝາຍເຫດ</label><textarea id="buy-note" rows="2" placeholder="ບັນທຶກ (ຖ້າມີ)"></textarea></div>
+          <button class="sb2" onclick="sub('buy')">+ ບັນທຶກ</button>
+        </div>
+
+        <!-- DP: ຂາຍບາດ -->
+        <div class="dp" id="dp-sell">
+          <div class="sl">ລູກຄ້າຈ່າຍ&#8365;ດ້ວຍ</div>
+          <div class="chs" id="c-sell-in">
+            <div class="ch2" data-v="cl" onclick="sc(this,'sell-in')">ສົດ&#8365;</div>
+            <div class="ch2" data-v="bl" onclick="sc(this,'sell-in')">ໂອນ&#8365;</div>
+          </div>
+          <div class="sl">ຮ້ານຈ່າຍ&#3647;ດ້ວຍ</div>
+          <div class="chs" id="c-sell-out">
+            <div class="ch2" data-v="ct" onclick="sc(this,'sell-out')">ສົດ&#3647;</div>
+            <div class="ch2" data-v="bt" onclick="sc(this,'sell-out')">ໂອນ&#3647;ລາວ</div>
+            <div class="ch2" data-v="btt" onclick="sc(this,'sell-out')">ໂອນ&#3647;ໄທ</div>
+          </div>
+          <div class="fg">
+            <div class="f"><label>ວັນທີ <span class="r">*</span></label><input type="date" id="sell-date"></div>
+            <div class="f"><label>ຈຳນວນ&#3647; <span class="r">*</span></label><div class="aw" data-u="THB"><input type="text" id="sell-amt" class="mfmt" inputmode="numeric" placeholder="0"></div></div>
+          </div>
+          <div class="f"><label>ເລດຂາຍ (&#8365;/&#3647;) <span class="r">*</span></label>
+            <div class="aw" data-u="&#8365;/&#3647;"><input type="text" id="sell-rate" class="mfmt" inputmode="numeric" placeholder="615"></div>
+            <div style="font-size:11px;color:var(--ink2);margin-top:4px;">ຕົ້ນທຶນ: <b id="sell-ac" style="font-family:'JetBrains Mono',monospace;">&#8212;</b> &#183; ສະຕັອກ: <b id="sell-stk" style="font-family:'JetBrains Mono',monospace;">&#8212;</b>&#3647;</div>
+          </div>
+          <div class="sl">ຄ່າທຳນຽມ (ຖ້າມີ)</div>
+          <div class="fr"><input type="text" id="sell-fee" class="mfmt" inputmode="numeric" placeholder="0"><div class="fcc"><div class="fcb on" id="sell-fl" onclick="sfc(this,'sell','l')">&#8365;</div><div class="fcb" id="sell-ft" onclick="sfc(this,'sell','t')">&#3647;</div></div></div>
+          <div class="pv" id="pv-sell"></div>
+          <div class="f"><label>ໝາຍເຫດ</label><textarea id="sell-note" rows="2" placeholder="ບັນທຶກ (ຖ້າມີ)"></textarea></div>
+          <button class="sb2" onclick="sub('sell')">+ ບັນທຶກ</button>
+        </div>
+
+      </div>
+    </div>
+    <div class="rs">
+      <div class="rh"><div class="rt2">ລ່າສຸດ</div><button class="ra" onclick="sw('hist')">ທັງໝົດ &#8594;</button></div>
+      <div id="recList"><div class="sk"></div><div class="sk"></div></div>
+    </div>
+  </div>
+
+  <!-- TAB EXP -->
+  <div id="tab-exp" style="display:none;">
+    <div class="card">
+      <div class="ch"><h2>ບັນທຶກລາຍຈ່າຍ</h2></div>
+      <div class="cb">
+        <div class="f"><label>ໝວດໝູ່ <span class="r">*</span></label>
+          <select id="x-cat"><option value="ຄ່າເງິນກູ້">ຄ່າເງິນກູ້</option><option value="ຄ່າຫວຍ">ຄ່າຫວຍ</option><option value="ຄ່າໄຟ">ຄ່າໄຟ</option><option value="ຄ່າເຊົ່າ">ຄ່າເຊົ່າ</option><option value="ຄ່າອາກອນ">ຄ່າອາກອນ</option><option value="ສ່ວນຕົວ">ສ່ວນຕົວ</option><option value="ອື່ນໆ">ອື່ນໆ</option></select>
+        </div>
+        <div class="f"><label>ລາຍລະອຽດ <span class="r">*</span></label><input type="text" id="x-desc" placeholder="ຊື່ລາຍຈ່າຍ"></div>
+        <div class="fg">
+          <div class="f"><label>ວັນທີ <span class="r">*</span></label><input type="date" id="x-date"></div>
+          <div class="f"><label>ສະກຸນ</label>
+            <div style="display:flex;gap:6px;">
+              <div class="ch2 on" id="x-cl" onclick="sxc('l')" style="flex:1;">&#8365; ກີບ</div>
+              <div class="ch2" id="x-ct" onclick="sxc('t')" style="flex:1;">&#3647; ບາດ</div>
+            </div>
+          </div>
+        </div>
+        <div class="f"><label>ຈຳນວນ <span class="r">*</span></label><div class="aw" id="x-aw" data-u="&#8365;"><input type="text" id="x-amt" class="mfmt" inputmode="numeric" placeholder="0"></div></div>
+        <div class="f"><label>ຈ່າຍຈາກ</label>
+          <select id="x-w"><option value="cash_lak">ສົດ &#8365;</option><option value="cash_thb">ສົດ &#3647;</option><option value="bank_lak">ບັນຊີ &#8365;</option><option value="bank_thb">ບັນຊີ &#3647;</option></select>
+        </div>
+        <div class="f"><label>ໝາຍເຫດ</label><textarea id="x-note" rows="2" placeholder="ບັນທຶກ (ຖ້າມີ)"></textarea></div>
+        <button class="sb2" onclick="subExp()">+ ບັນທຶກລາຍຈ່າຍ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB HIST -->
+  <div id="tab-hist" style="display:none;">
+    <div class="card" style="margin-top:10px;">
+      <div class="cb">
+        <div style="display:flex;gap:6px;margin-bottom:12px;">
+          <div class="ch2 on" id="ht-t" onclick="sht('transfer')" style="flex:1;">ໂອນ</div>
+          <div class="ch2" id="ht-e" onclick="sht('exchange')" style="flex:1;">ແລກ</div>
+          <div class="ch2" id="ht-x" onclick="sht('expense')" style="flex:1;">ລາຍຈ່າຍ</div>
+        </div>
+        <div id="histList"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="tst"></div>
+
+<!-- RATE MODAL -->
+<div class="ov" id="ov-rate" onclick="if(event.target===this)cm('rate')">
+  <div class="mo">
+    <div class="mh"><h3>ຕັ້ງເລດປະຈຳວັນ</h3><button class="mc" onclick="cm('rate')">&#10005;</button></div>
+    <div class="mb">
+      <div class="f"><label>ວັນທີ</label><input type="date" id="r-date"></div>
+      <div style="font-size:12px;font-weight:700;color:var(--ink2);margin:10px 0 7px;">ຮ້ານຂາຍ&#3647; &#8594; &#8365; (ລູກຄ້າຈ່າຍ&#3647;ໄດ້&#8365;)</div>
+      <div class="fg">
+        <div class="f"><label>ເລດຂາຍ</label><div class="aw" data-u="&#8365;/&#3647;"><input type="text" id="r-s1" class="mfmt" inputmode="numeric" placeholder="615"></div></div>
+        <div class="f"><label>ຕົ້ນທຶນຊື້</label><div class="aw" data-u="&#8365;/&#3647;"><input type="text" id="r-c1" class="mfmt" inputmode="numeric" placeholder="605"></div></div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--ink2);margin:10px 0 7px;">ຮ້ານຊື້&#3647; &#8592; &#8365; (ລູກຄ້າຈ່າຍ&#8365;ໄດ້&#3647;)</div>
+      <div class="fg">
+        <div class="f"><label>ເລດຊື້</label><div class="aw" data-u="&#8365;/&#3647;"><input type="text" id="r-s2" class="mfmt" inputmode="numeric" placeholder="600"></div></div>
+        <div class="f"><label>ຕົ້ນທຶນ</label><div class="aw" data-u="&#8365;/&#3647;"><input type="text" id="r-c2" class="mfmt" inputmode="numeric" placeholder="595"></div></div>
+      </div>
+      <button class="sb2" onclick="subRate()">&#10003; ບັນທຶກເລດ</button>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);">
+        <div style="font-size:11px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;">ປະຫວັດ 10 ມື້</div>
+        <div id="rhist"><div class="ep">ກຳລັງໂຫຼດ...</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OPENING MODAL -->
+<div class="ov" id="ov-op" onclick="if(event.target===this)cm('op')">
+  <div class="mo">
+    <div class="mh"><h3>ຍອດຕັ້ງຕົ້ນ / ປິດວັນ</h3><button class="mc" onclick="cm('op')">&#10005;</button></div>
+    <div class="mb">
+      <div class="f"><label>ວັນທີ</label><input type="date" id="op-d" onchange="loadOp()"></div>
+      <div style="font-size:12px;font-weight:700;color:var(--ink2);margin:10px 0 7px;">ຍອດຕັ້ງຕົ້ນ (ເຊົ້າ)</div>
+      <div class="fg">
+        <div class="f"><label>ສົດ &#8365;</label><div class="aw" data-u="&#8365;"><input type="text" id="op-cl" class="mfmt" inputmode="numeric" placeholder="0"></div></div>
+        <div class="f"><label>ສົດ &#3647;</label><div class="aw" data-u="&#3647;"><input type="text" id="op-ct" class="mfmt" inputmode="numeric" placeholder="0"></div></div>
+        <div class="f"><label>ບັນຊີ &#8365;</label><div class="aw" data-u="&#8365;"><input type="text" id="op-bl" class="mfmt" inputmode="numeric" placeholder="0"></div></div>
+        <div class="f"><label>ບັນຊີ &#3647; (ລາວ+ໄທ)</label><div class="aw" data-u="&#3647;"><input type="text" id="op-bt" class="mfmt" inputmode="numeric" placeholder="0"></div></div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--ink2);margin:10px 0 7px;">ຍອດຕົວຈິງ (ທ້າຍວັນ)</div>
+      <div class="fg">
+        <div class="f"><label>ສົດ &#8365;</label><div class="aw" data-u="&#8365;"><input type="text" id="op-acl" class="mfmt" inputmode="numeric" placeholder="&#8212;"></div></div>
+        <div class="f"><label>ສົດ &#3647;</label><div class="aw" data-u="&#3647;"><input type="text" id="op-act" class="mfmt" inputmode="numeric" placeholder="&#8212;"></div></div>
+        <div class="f"><label>ບັນຊີ &#8365;</label><div class="aw" data-u="&#8365;"><input type="text" id="op-abl" class="mfmt" inputmode="numeric" placeholder="&#8212;"></div></div>
+        <div class="f"><label>ບັນຊີ &#3647;</label><div class="aw" data-u="&#3647;"><input type="text" id="op-abt" class="mfmt" inputmode="numeric" placeholder="&#8212;"></div></div>
+      </div>
+      <div id="op-lk" style="display:none;">
+        <div class="lb" id="op-lm" style="display:none;"><span style="font-size:18px;">&#128274;</span><div class="lt"><b>ປິດບັນຊີແລ້ວ</b><span>ຕ້ອງປົດລ໋ອກ</span></div></div>
+        <div class="ur" id="op-ur" style="display:none;"><input type="password" id="op-pw" placeholder="ລະຫັດຜ່ານ" inputmode="numeric"><button class="ub2" onclick="subUL()"><span id="op-ul">ປົດ</span></button></div>
+      </div>
+      <label class="cd" id="op-cr"><input type="checkbox" id="op-closed"><span><b>ປິດວັນນີ້</b> &#8212; ຫຼັງປິດຕ້ອງໃຊ້ລະຫັດ</span></label>
+      <button class="sb2" onclick="subOp()"><span id="op-sl">&#10003; ບັນທຶກ</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- CHECK MODAL -->
+<div class="ov" id="ov-ck" onclick="if(event.target===this)cm('ck')">
+  <div class="mo">
+    <div class="mh"><h3>ກວດສອບເງິນ</h3><button class="mc" onclick="cm('ck')">&#10005;</button></div>
+    <div class="mb">
+      <div class="f"><label>ວັນທີ</label><input type="date" id="ck-d" onchange="loadCk()"></div>
+      <div id="ck-res"><div class="ep">ເລືອກວັນທີ...</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API='https://script.google.com/macros/s/AKfycbzbBSy_vIFkj3A9Q5j0ZDUwF-t8oszRt2kFMz9cB6OsaMqiI0t__syteoP_hM4Mt_Zu/exec';
+const BR='naonua';
+const today=new Date().toISOString().slice(0,10);
+let curT=null,histT='transfer',xCur='l';
+let stk={amountThb:0,valueLak:0,avgCost:0,alertLevel:'normal'};
+let dRate=null;
+const ST={th2la:{out:null,fc:'l',ft:'a'},la2th:{inp:null,fc:'l',ft:'a'},la2la:{fc:'l',ft:'a'},wd:{fc:'l',ft:'a'},thbla:{inp:null,fc:'l',ft:'a'},buy:{inp:null,out:null,fc:'l'},sell:{inp:null,out:null,fc:'l'}};
+
+function fmt(n){return Math.round(Number(n)||0).toLocaleString();}
+function unf(s){return Number(String(s||'').replace(/[^\d]/g,''))||0;}
+function fmtEl(e){let r=e.value.replace(/[^\d]/g,'');e.value=r?Number(r).toLocaleString('en-US'):'';}
+document.querySelectorAll('.mfmt').forEach(e=>e.addEventListener('input',()=>fmtEl(e)));
+
+function tst(m,err){const t=document.getElementById('tst');t.textContent=m;t.className='toast'+(err?' err':'')+' show';setTimeout(()=>t.classList.remove('show'),3000);}
+
+// TABS
+function sw(tab){
+  ['tx','exp','hist'].forEach(t=>document.getElementById('tab-'+t).style.display=t===tab?'block':'none');
+  document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  if(tab==='tx')loadRec('transfer');
+  if(tab==='hist')loadHist();
+}
+
+// TX SELECT
+const TC={th2la:'sg',la2th:'sr',la2la:'sg',wd:'sb',thbla:'sgd',buy:'sg',sell:'sr'};
+function sTx(el){
+  const t=el.dataset.t;
+  document.querySelectorAll('.tb').forEach(b=>b.className='tb');
+  el.classList.add(TC[t]||'sg');
+  document.querySelectorAll('.dp').forEach(p=>p.classList.remove('show'));
+  document.getElementById('dp-'+t).classList.add('show');
+  curT=t;
+  const de=document.getElementById(t+'-date');
+  if(de&&!de.value)de.valueAsDate=new Date();
+  if(['th2la','la2th','thbla'].includes(t))lrh(t);
+}
+
+// CHIP
+function sc(el,g){
+  document.getElementById('c-'+g).querySelectorAll('.ch2').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  const v=el.dataset.v;
+  if(g.endsWith('-out'))ST[g.replace('-out','')].out=v;
+  else if(g.endsWith('-in'))ST[g.replace('-in','')].inp=v;
+  // check exchange
+  const t=g.split('-')[0];
+  let nx=false;
+  if(t==='th2la')nx=(ST.th2la.out==='cl'||ST.th2la.out==='bl');
+  if(t==='la2th')nx=(ST.la2th.inp==='cl'||ST.la2th.inp==='bl');
+  if(t==='thbla')nx=(ST.thbla.inp==='cl'||ST.thbla.inp==='bl');
+  const ex=document.getElementById('ex-'+t);
+  if(ex)ex.style.display=nx?'block':'none';
+  if(nx)lrh(t);
+}
+
+async function lrh(t){
+  if(!dRate)await ldr();
+  if(!dRate)return;
+  const refs={th2la:'ref-th2la',la2th:'ref-la2th',thbla:'ref-thbla'};
+  const el=document.getElementById(refs[t]);
+  if(el)el.textContent='(ອ້າງອີງ:'+fmt(dRate.sellThbToLak)+')';
+  const ri=document.getElementById(t+'-rate');
+  if(ri&&!unf(ri.value))ri.value=Number(dRate.sellThbToLak).toLocaleString('en-US');
+}
+async function ldr(){try{const r=await fetch(`${API}?action=sabeoDailyRate&branch=${BR}&date=${today}`);dRate=await r.json();}catch{}}
+
+// FEE CUR
+function sfc(el,t,c){
+  ST[t].fc=c;
+  ['l','t'].forEach(k=>{const e=document.getElementById(t+'-f'+k);if(e)e.classList.toggle('on',k===c);});
+}
+// FEE TYPE
+function sft(el,t,f){
+  ST[t].ft=f;
+  ['a','d'].forEach(k=>{const e=document.getElementById(t+'-f'+k);if(e)e.classList.toggle('on',k===f);});
+}
+
+// EXCHANGE PREVIEW
+function upPV(t){
+  const a=unf(document.getElementById(t+'-amt').value);
+  const r=unf(document.getElementById(t+'-rate').value);
+  const fee=unf(document.getElementById(t+'-fee').value);
+  const pv=document.getElementById('pv-'+t);
+  if(!pv||!a||!r){if(pv)pv.classList.remove('show');return;}
+  let h='<div class="pvt">ລະບົບຄິດໃຫ້</div>';
+  if(t==='buy'){
+    h+=`<div class="pr"><span class="pl">ຮ້ານໄດ้&#3647;</span><span class="pval">${fmt(a)} &#3647;</span></div>`;
+    h+=`<div class="pr"><span class="pl">ຮ້ານຈ່າຍ&#8365;</span><span class="pval">${fmt(a*r)} &#8365;</span></div>`;
+    if(fee>0)h+=`<div class="pr"><span class="pl">ຄ່າທຳນຽມ</span><span class="pval">${fmt(fee)} ${ST.buy.fc==='t'?'&#3647;':'&#8365;'}</span></div>`;
+    h+=`<div class="pr"><span class="pl">ເຂົ້າສະຕັອກ</span><span class="pval">+${fmt(a)} &#3647;</span></div>`;
+  } else {
+    const prof=(r-stk.avgCost)*a;
+    h+=`<div class="pr"><span class="pl">ຮ້ານຮັບ&#8365;</span><span class="pval">${fmt(a*r)} &#8365;</span></div>`;
+    h+=`<div class="pr"><span class="pl">ຮ້ານຈ່າຍ&#3647;</span><span class="pval">${fmt(a)} &#3647;</span></div>`;
+    h+=`<div class="pr"><span class="pl">ກຳໄລ</span><span class="pval">${fmt(prof)} &#8365;</span></div>`;
+    if(fee>0)h+=`<div class="pr"><span class="pl">ຄ່າທຳນຽມ</span><span class="pval">+${fmt(fee)}</span></div>`;
+    h+=`<div class="pr"><span class="pl">ກຳໄລລວມ</span><span class="pval">${fmt(prof+fee)} &#8365;</span></div>`;
+  }
+  pv.innerHTML=h;pv.classList.add('show');
+}
+['buy','sell'].forEach(t=>{
+  ['amt','rate','fee'].forEach(f=>{const el=document.getElementById(t+'-'+f);if(el)el.addEventListener('input',()=>upPV(t));});
+});
+
+// WALLET MAP
+const WM={cl:'cash_lak',ct:'cash_thb',bl:'bank_lak',bt:'bank_thb',btt:'bank_thb'};
+
+async function sub(t){
+  const s=ST[t];
+  const a=unf(document.getElementById(t+'-amt').value);
+  const fee=unf(document.getElementById(t+'-fee').value);
+  const dt=document.getElementById(t+'-date').value;
+  const nt=document.getElementById(t+'-note')?document.getElementById(t+'-note').value.trim():'';
+  if(!a){tst('ໃສ່ຈຳນວນ',true);return;}
+  if(!dt){tst('ເລືອກວັນທີ',true);return;}
+  if(t==='th2la'&&!s.out){tst('ເລືອກວ່າຜູ້ຮັບໄດ້ຫຍັງ',true);return;}
+  if((t==='la2th'||t==='thbla')&&!s.inp){tst('ເລືອກວ່າລູກຄ້າຈ່າຍດ້ວຍຫຍັງ',true);return;}
+  if((t==='buy'||t==='sell')&&(!s.inp||!s.out)){tst('ເລືອກຊ່ອງທາງ',true);return;}
+
+  let rate=0;
+  const ri=document.getElementById(t+'-rate');
+  if(ri)rate=unf(ri.value);
+
+  let needEx=false;
+  if(t==='th2la')needEx=(s.out==='cl'||s.out==='bl');
+  if(t==='la2th')needEx=(s.inp==='cl'||s.inp==='bl');
+  if(t==='thbla')needEx=(s.inp==='cl'||s.inp==='bl');
+  if(needEx&&!rate){tst('ໃສ່ເລດ',true);return;}
+  if((t==='buy'||t==='sell')&&!rate){tst('ໃສ່ເລດ',true);return;}
+  if(t==='sell'&&a>stk.amountThb){tst('ສະຕັອກ&#3647;ບໍ່ພໍ ('+fmt(stk.amountThb)+')',true);return;}
+
+  // Exchange
+  if(t==='buy'||t==='sell'){
+    const order={branch:BR,exchangeType:t==='buy'?'buy_thb':'sell_thb',date:dt,amount:a,customerRate:rate,extraFee:fee,walletIn:WM[s.inp]||'cash_thb',walletOut:WM[s.out]||'cash_lak',note:nt};
+    await doPost('sabeoAddExchange',order,t,t==='sell'?r=>(r.totalProfit?` (ກຳໄລ ${fmt(r.totalProfit)}&#8365;)`:''): ()=>'');
+    return;
+  }
+
+  // Transfer
+  let wi,wo,ic,oc,tt,ks='in';
+  if(t==='th2la'){wi='bank_thb';ic='thb';wo=WM[s.out]||'cash_thb';oc=(s.out==='ct'||s.out==='bt')?'thb':'lak';tt='thb_lak';}
+  else if(t==='la2th'){wi=WM[s.inp]||'cash_thb';ic=(s.inp==='cl'||s.inp==='bl')?'lak':'thb';wo='bank_thb';oc='thb';tt='lak_thb';ks='out';}
+  else if(t==='la2la'){wi='cash_lak';ic='lak';wo='bank_lak';oc='lak';tt='lak_lak';}
+  else if(t==='wd'){wi='bank_lak';ic='lak';wo='cash_lak';oc='lak';tt='lak_lak';}
+  else if(t==='thbla'){wi=WM[s.inp]||'cash_thb';ic=(s.inp==='cl'||s.inp==='bl')?'lak':'thb';wo='bank_thb';oc='thb';tt='lak_thb';ks='out';}
+
+  const order={branch:BR,transferType:tt,date:dt,inCurrency:ic,outCurrency:oc,knownAmount:a,knownSide:ks,customerRate:rate,feeLak:s.fc==='l'?fee:0,feeThb:s.fc==='t'?fee:0,feeType:s.ft||'add',walletIn:wi,walletOut:wo,note:nt};
+  await doPost('sabeoAddTransfer',order,t,r=>r.profit?` (ກຳໄລ ${fmt(r.profit)}&#8365;)`:'' );
+}
+
+async function doPost(action,order,t,getPm){
+  const btn=document.querySelector('#dp-'+t+' .sb2');
+  if(btn){btn.disabled=true;btn.textContent='ກຳລັງບັນທຶກ...';}
+  try{
+    const res=await fetch(API,{method:'POST',body:JSON.stringify({action,order})});
+    const r=await res.json();
+    if(r.success){
+      const pm=getPm?getPm(r):'';
+      tst('&#10003; ບັນທຶກສຳເລັດ'+pm);
+      resetDP(t);await loadStk();loadRec('transfer');
+    } else tst('ຜິດພາດ: '+(r.error||''),true);
+  }catch{tst('ເຊື່ອມຕໍ່ບໍ່ໄດ້',true);}
+  finally{if(btn){btn.disabled=false;btn.textContent='+ ບັນທຶກ';}}
+}
+
+function resetDP(t){
+  document.querySelectorAll('#dp-'+t+' input[type=text],#dp-'+t+' textarea').forEach(i=>i.value='');
+  const de=document.getElementById(t+'-date');if(de)de.valueAsDate=new Date();
+  document.querySelectorAll('#dp-'+t+' .ch2').forEach(c=>c.classList.remove('on'));
+  if(ST[t]){ST[t].inp=null;ST[t].out=null;}
+  const ex=document.getElementById('ex-'+t);if(ex)ex.style.display='none';
+  const pv=document.getElementById('pv-'+t);if(pv)pv.classList.remove('show');
+}
+
+// EXPENSE
+function sxc(c){xCur=c;['l','t'].forEach(k=>{const e=document.getElementById('x-c'+k);if(e)e.classList.toggle('on',k===c);});document.getElementById('x-aw').setAttribute('data-u',c==='t'?'&#3647;':'&#8365;');}
+async function subExp(){
+  const a=unf(document.getElementById('x-amt').value);
+  const d=document.getElementById('x-desc').value.trim();
+  if(!d||!a){tst('ໃສ່ລາຍລະອຽດ ແລະ ຈຳນວນ',true);return;}
+  const order={branch:BR,category:document.getElementById('x-cat').value,description:d,date:document.getElementById('x-date').value||today,amount:a,currency:xCur==='t'?'THB':'LAK',wallet:document.getElementById('x-w').value,note:document.getElementById('x-note').value.trim()};
+  const btn=document.querySelector('#tab-exp .sb2');btn.disabled=true;btn.textContent='ກຳລັງບັນທຶກ...';
+  try{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({action:'sabeoAddExpense',order})})).json();if(r.success){tst('&#10003; ບັນທຶກລາຍຈ່າຍ');['x-desc','x-amt','x-note'].forEach(id=>document.getElementById(id).value='');}else tst('ຜິດພາດ: '+(r.error||''),true);}
+  catch{tst('ເຊື່ອມຕໍ່ບໍ່ໄດ້',true);}
+  finally{btn.disabled=false;btn.textContent='+ ບັນທຶກລາຍຈ່າຍ';}
+}
+
+// STOCK
+async function loadStk(){
+  try{const d=(await(await fetch(`${API}?action=sabeoSummary&branch=${BR}&filterType=all`)).json());if(d.currentStock){stk=d.currentStock;const al=stk.alertLevel||'normal';const el=document.getElementById('stk');el.textContent='&#3647; '+fmt(stk.amountThb)+(al!=='normal'?' &#9888;':'');el.className='hstock'+(al==='low'?' low':'');const ba=document.getElementById('buy-ac');if(ba)ba.textContent=fmt(stk.avgCost);const sa=document.getElementById('sell-ac');if(sa)sa.textContent=fmt(stk.avgCost);const ss=document.getElementById('sell-stk');if(ss)ss.textContent=fmt(stk.amountThb);}}catch{}
+}
+
+// RECENT
+const TL={lak_lak:'ລາວ&#8594;ລາວ',thb_lak:'ໄທ&#8594;ລາວ',lak_thb:'ລາວ&#8594;ໄທ'};
+const EL={buy_thb:'ຊື້ບາດ',sell_thb:'ຂາຍບາດ'};
+function esc(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+async function loadRec(type){
+  const el=document.getElementById('recList');el.innerHTML='<div class="sk"></div><div class="sk"></div>';
+  try{const r=(await(await fetch(`${API}?action=sabeoSearch&type=${type}&branch=${BR}&page=1&pageSize=5`)).json());const it=r.items||[];el.innerHTML=it.length?it.map(i=>rItem(i,type)).join(''):'<div class="ep">ຍັງບໍ່ມີ</div>';}
+  catch{el.innerHTML='<div class="ep">ໂຫຼດບໍ່ໄດ້</div>';}
+}
+function rItem(i,type){
+  if(type==='transfer'){const f=Number(i['&#9586;&#9600;&#9604;&#9600;&#9608;&#9580;&#9580;_&#9600;&#9616;&#9608;'])||0;return`<div class="ri"><div class="ric" style="background:var(--gt)">&#128184;</div><div class="rim"><div class="rin">${TL[i['&#9568;&#9574;&#9580;&#9608;&#9616;']]||esc(i['&#9568;&#9574;&#9580;&#9608;&#9616;'])}</div><div class="rme">${esc(i['&#9558;&#9550;&#9608;&#9616;'])} &#183; ${fmt(Number(i['&#9596;&#9616;&#9612;&#9612;&#9616;&#9560;'])||0)} ${i['&#9576;&#9602;&#9592;&#9616;&#9612;&#9616;&#9560;']==='thb'?'&#3647;':'&#8365;'}</div></div><div class="ramt"><div class="rnum">${fmt(Number(i['&#9586;&#9600;&#9604;&#9600;&#9608;&#9580;&#9580;_&#9600;&#9616;&#9608;'])||0)}</div><div class="runit">ຄ່າທຳນຽມ</div></div></div>`;}
+  if(type==='exchange'){return`<div class="ri"><div class="ric" style="background:var(--gdt)">&#128177;</div><div class="rim"><div class="rin">${EL[i['&#9568;&#9574;&#9580;&#9608;&#9616;']]||esc(i['&#9568;&#9574;&#9580;&#9608;&#9616;'])}</div><div class="rme">${esc(i['&#9558;&#9550;&#9608;&#9616;'])} &#183; ${fmt(Number(i['&#9586;&#9600;&#9604;&#9612;&#9580;&#9568;&#9572;&#9612;&#9616;'])||0)} &#3647;</div></div><div class="ramt"><div class="rnum">${fmt(Number(i['&#9600;&#9604;&#9580;&#9600;&#9604;&#9604;&#9580;&#9612;&#9552;'])||0)}</div><div class="runit">ກຳໄລ &#8365;</div></div></div>`;}
+  return`<div class="ri"><div class="ric" style="background:var(--bg)">&#129534;</div><div class="rim"><div class="rin">${esc(i['&#9584;&#9580;&#9556;&#9584;&#9580;&#9608;'])}</div><div class="rme">${esc(i['&#9558;&#9550;&#9608;&#9616;'])} &#183; ${esc(i['&#9600;&#9612;&#9604;&#9600;&#9608;&#9600;&#9616;&#9612;&#9616;&#9560;'])}</div></div><div class="ramt"><div class="rnum">${fmt(Number(i['&#9586;&#9600;&#9604;&#9580;&#9580;&#9580;&#9608;&#9580;&#9608;&#9616;'])||0)}</div><div class="runit">${i['&#9576;&#9602;&#9592;&#9616;&#9612;']==='THB'?'&#3647;':'&#8365;'}</div></div></div>`;
+}
+
+// HISTORY
+function sht(t){histT=t;['t','e','x'].forEach(k=>{const el=document.getElementById('ht-'+k);if(el)el.classList.remove('on');});const m={transfer:'t',exchange:'e',expense:'x'};document.getElementById('ht-'+m[t]).classList.add('on');loadHist();}
+async function loadHist(){
+  const el=document.getElementById('histList');el.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+  try{const r=(await(await fetch(`${API}?action=sabeoSearch&type=${histT}&branch=${BR}&page=1&pageSize=30`)).json());const it=r.items||[];el.innerHTML=it.length?it.map(i=>rItem(i,histT)).join(''):'<div class="ep">ບໍ່ມີ</div>';}
+  catch{el.innerHTML='<div class="ep">ໂຫຼດບໍ່ໄດ້</div>';}
+}
+
+// MODALS
+function om(t){
+  if(t==='rate'){document.getElementById('r-date').valueAsDate=new Date();loadRHist();}
+  if(t==='op'){document.getElementById('op-d').valueAsDate=new Date();loadOp();}
+  if(t==='ck'){document.getElementById('ck-d').valueAsDate=new Date();loadCk();}
+  document.getElementById('ov-'+t).classList.add('show');
+}
+function cm(t){document.getElementById('ov-'+t).classList.remove('show');}
+
+// RATE
+async function loadRHist(){const el=document.getElementById('rhist');el.innerHTML='<div class="ep">ກຳລັງໂຫຼດ...</div>';try{const rows=(await(await fetch(`${API}?action=sabeoRateHistory&branch=${BR}`)).json());if(!rows||!rows.length){el.innerHTML='<div class="ep">ຍັງບໍ່ມີ</div>';return;}el.innerHTML=rows.slice(0,10).map(r=>`<div class="rhi"><span class="rhd">${r.date}</span><span class="rhr"><span>ຂາຍ&#3647;: <b>${fmt(r.sellThbToLak)}</b></span><span>ຊື້&#3647;: <b>${fmt(r.costThbToLak)}</b></span></span></div>`).join('');}catch{el.innerHTML='<div class="ep">ໂຫຼດບໍ່ໄດ້</div>';}}
+async function subRate(){try{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({action:'sabeoSetDailyRate',order:{branch:BR,date:document.getElementById('r-date').value,sellThbToLak:unf(document.getElementById('r-s1').value),costThbToLak:unf(document.getElementById('r-c1').value),sellLakToThb:unf(document.getElementById('r-s2').value),costLakToThb:unf(document.getElementById('r-c2').value)}})})).json();if(r.success){tst('&#10003; ບັນທຶກເລດ');dRate=null;loadRHist();}else tst('ຜິດພາດ',true);}catch{tst('ເຊື່ອມຕໍ່ບໍ່ໄດ້',true);}}
+
+// OPENING
+async function loadOp(){
+  const d=document.getElementById('op-d').value;
+  try{const data=(await(await fetch(`${API}?action=sabeoOpeningBalance&branch=${BR}&date=${d}`)).json());
+  if(data){const m={cl:'openCashLak',ct:'openCashThb',bl:'openBankLak',bt:'openBankThb'};Object.keys(m).forEach(k=>{const e=document.getElementById('op-'+k);if(e)e.value=Number(data[m[k]]||0).toLocaleString('en-US');});const am={acl:'actualCashLak',act:'actualCashThb',abl:'actualBankLak',abt:'actualBankThb'};Object.keys(am).forEach(k=>{const e=document.getElementById('op-'+k);if(e){const v=data[am[k]];e.value=(v!==''&&v!=null)?Number(v).toLocaleString('en-US'):'';}});document.getElementById('op-closed').checked=!!data.closed;upLock(!!data.closed);}
+  else{['op-cl','op-ct','op-bl','op-bt','op-acl','op-act','op-abl','op-abt'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});document.getElementById('op-closed').checked=false;upLock(false);}}catch{}
+}
+function upLock(locked){const box=document.getElementById('op-lk');const lm=document.getElementById('op-lm');const ur=document.getElementById('op-ur');const cb=document.getElementById('op-closed');const cr=document.getElementById('op-cr');if(locked){box.style.display='block';lm.style.display='flex';ur.style.display='flex';cb.disabled=true;cr.style.opacity='.5';}else{box.style.display='none';lm.style.display='none';ur.style.display='none';cb.disabled=false;cr.style.opacity='1';}}
+async function subUL(){const pw=document.getElementById('op-pw').value;if(!pw){tst('ໃສ່ລະຫັດ',true);return;}try{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({action:'sabeoUnlockDate',order:{branch:BR,date:document.getElementById('op-d').value,password:pw}})})).json();if(r.success){tst('&#10003; ປົດລ໋ອກ');document.getElementById('op-pw').value='';loadOp();}else tst(r.error||'ລະຫັດຜິດ',true);}catch{tst('ເຊື່ອມຕໍ່ບໍ່ໄດ້',true);}}
+async function subOp(){const g=id=>document.getElementById(id);const order={branch:BR,date:g('op-d').value,openCashLak:unf(g('op-cl').value),openCashThb:unf(g('op-ct').value),openBankLak:unf(g('op-bl').value),openBankThb:unf(g('op-bt').value),actualCashLak:g('op-acl').value?unf(g('op-acl').value):'',actualCashThb:g('op-act').value?unf(g('op-act').value):'',actualBankLak:g('op-abl').value?unf(g('op-abl').value):'',actualBankThb:g('op-abt').value?unf(g('op-abt').value):'',closed:g('op-closed').checked};try{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({action:'sabeoSetOpeningBalance',order})})).json();if(r.success){tst(order.closed?'&#10003; ປິດວັນ':'&#10003; ບັນທຶກ');loadOp();}else tst('ຜິດພາດ',true);}catch{tst('ເຊື່ອມຕໍ່ບໍ່ໄດ້',true);}}
+
+// CHECK
+async function loadCk(){const d=document.getElementById('ck-d').value;const el=document.getElementById('ck-res');el.innerHTML='<div class="ep">ກຳລັງໂຫຼດ...</div>';try{const data=(await(await fetch(`${API}?action=sabeoCashCheck&branch=${BR}&date=${d}`)).json());if(!data.hasOpening){el.innerHTML='<div class="ep">'+(data.message||'ຍັງບໍ່ໄດ້ຕັ້ງຍອດ')+'</div>';return;}const wl={cash_lak:'ສົດ &#8365;',cash_thb:'ສົດ &#3647;',bank_lak:'ບັນຊີ &#8365;',bank_thb:'ບັນຊີ &#3647; (ລາວ+ໄທ)'};let h='<div class="wg">';['cash_lak','cash_thb','bank_lak','bank_thb'].forEach(w=>{const info=data.wallets[w];if(!info)return;let dh='<div class="wd nd">ຍັງບໍ່ໄດ້ນັບ</div>';if(info.diff!==null){const cls=info.diff===0?'ok':(info.diff>0?'ok':'ng');const sign=info.diff>0?'+':'';dh=`<div class="wd ${cls}">${sign}${fmt(info.diff)}</div>`;}h+=`<div class="wi"><div class="wil">${wl[w]}</div><div class="wie">ຄວນ <b>${fmt(info.expected)}</b></div>${dh}</div>`;});h+='</div>';if(data.totalValueCheck&&data.totalValueCheck.diff!==null){const tc=data.totalValueCheck;const cls=Math.abs(tc.diff)<10?'#9bf0c4':'#ff9d8f';const sign=tc.diff>0?'+':'';h+=`<div style="background:var(--ink);color:#fff;border-radius:var(--rs);padding:12px 14px;margin-top:10px;display:flex;justify-content:space-between;"><span style="font-size:12.5px;color:#ccc;">ມູນຄ່າລວມ (ສ່ວນຕ່າງ)</span><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:${cls};">${sign}${fmt(tc.diff)} &#8365;</span></div>`;}el.innerHTML=h;}catch{el.innerHTML='<div class="ep">ໂຫຼດບໍ່ໄດ້</div>';}}
+
+// INIT
+document.getElementById('x-date').valueAsDate=new Date();
+loadStk();ldr();loadRec('transfer');
+</script>
+</body>
+</html>
