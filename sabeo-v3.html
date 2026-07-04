@@ -641,9 +641,31 @@ async function loadRec(type){
   catch{el.innerHTML='<div class="ep">ໂຫຼດບໍ່ໄດ້</div>';}
 }
 function rItem(i,type){
-  if(type==='transfer'){const f=Number(i['&#9586;&#9600;&#9604;&#9600;&#9608;&#9580;&#9580;_&#9600;&#9616;&#9608;'])||0;return`<div class="ri"><div class="ric" style="background:var(--gt)">&#128184;</div><div class="rim"><div class="rin">${TL[i['&#9568;&#9574;&#9580;&#9608;&#9616;']]||esc(i['&#9568;&#9574;&#9580;&#9608;&#9616;'])}</div><div class="rme">${esc(i['&#9558;&#9550;&#9608;&#9616;'])} &#183; ${fmt(Number(i['&#9596;&#9616;&#9612;&#9612;&#9616;&#9560;'])||0)} ${i['&#9576;&#9602;&#9592;&#9616;&#9612;&#9616;&#9560;']==='thb'?'&#3647;':'&#8365;'}</div></div><div class="ramt"><div class="rnum">${fmt(Number(i['&#9586;&#9600;&#9604;&#9600;&#9608;&#9580;&#9580;_&#9600;&#9616;&#9608;'])||0)}</div><div class="runit">ຄ່າທຳນຽມ</div></div></div>`;}
-  if(type==='exchange'){return`<div class="ri"><div class="ric" style="background:var(--gdt)">&#128177;</div><div class="rim"><div class="rin">${EL[i['&#9568;&#9574;&#9580;&#9608;&#9616;']]||esc(i['&#9568;&#9574;&#9580;&#9608;&#9616;'])}</div><div class="rme">${esc(i['&#9558;&#9550;&#9608;&#9616;'])} &#183; ${fmt(Number(i['&#9586;&#9600;&#9604;&#9612;&#9580;&#9568;&#9572;&#9612;&#9616;'])||0)} &#3647;</div></div><div class="ramt"><div class="rnum">${fmt(Number(i['&#9600;&#9604;&#9580;&#9600;&#9604;&#9604;&#9580;&#9612;&#9552;'])||0)}</div><div class="runit">ກຳໄລ &#8365;</div></div></div>`;}
-  return`<div class="ri"><div class="ric" style="background:var(--bg)">&#129534;</div><div class="rim"><div class="rin">${esc(i['&#9584;&#9580;&#9556;&#9584;&#9580;&#9608;'])}</div><div class="rme">${esc(i['&#9558;&#9550;&#9608;&#9616;'])} &#183; ${esc(i['&#9600;&#9612;&#9604;&#9600;&#9608;&#9600;&#9616;&#9612;&#9616;&#9560;'])}</div></div><div class="ramt"><div class="rnum">${fmt(Number(i['&#9586;&#9600;&#9604;&#9580;&#9580;&#9580;&#9608;&#9580;&#9608;&#9616;'])||0)}</div><div class="runit">${i['&#9576;&#9602;&#9592;&#9616;&#9612;']==='THB'?'&#3647;':'&#8365;'}</div></div></div>`;
+  if(type==='transfer'){
+    const fee=Number(i['ຄ່າທຳນຽມ_ກີບ'])||0;
+    const feeT=Number(i['ຄ່າທຳນຽມ_ບາດ'])||0;
+    const out=Number(i['ຍອດອອກ'])||0;
+    const inn=Number(i['ຍອດເຂົ້າ'])||0;
+    const co=i['ສະກຸນອອກ']==='thb'?'&#3647;':'&#8365;';
+    const ci=i['ສະກຸນເຂົ້າ']==='thb'?'&#3647;':'&#8365;';
+    const amt=out>0?out:inn;
+    const cur=out>0?co:ci;
+    const tname=TL[i['ປະເພດ']]||esc(i['ປະເພດ'])||'-';
+    const feeStr=fee>0?fmt(fee)+(feeT>0?' +'+fmt(feeT)+'&#3647;':''):'0';
+    return '<div class="ri"><div class="ric" style="background:var(--gt)">&#128184;</div><div class="rim"><div class="rin">'+tname+'</div><div class="rme">'+esc(i['ວັນທີ']||'')+' &middot; '+fmt(amt)+' '+cur+'</div></div><div class="ramt"><div class="rnum">'+feeStr+'</div><div class="runit">ຄ່າທຳນຽມ</div></div></div>';
+  }
+  if(type==='exchange'){
+    const ename=EL[i['ປະເພດ']]||esc(i['ປະເພດ'])||'-';
+    const thbAmt=fmt(Number(i['ຈຳນວນບາດ'])||0);
+    const rate=fmt(Number(i['ລາຄາໃຫ້ລູກຄ້າ'])||0);
+    const profit=fmt(Number(i['ກຳໄລລວມ'])||0);
+    return '<div class="ri"><div class="ric" style="background:var(--gdt)">&#128177;</div><div class="rim"><div class="rin">'+ename+'</div><div class="rme">'+esc(i['ວັນທີ']||'')+' &middot; '+thbAmt+' &#3647; @ '+rate+'</div></div><div class="ramt"><div class="rnum">'+profit+'</div><div class="runit">ກຳໄລ &#8365;</div></div></div>';
+  }
+  const xname=esc(i['ຫມວດຫມູ່']||'');
+  const xdesc=esc(i['ລາຍລະອີດ']||'');
+  const xamt=fmt(Number(i['ຈຳນວນເງິນ'])||0);
+  const xcur=i['ສະກຸນ']==='THB'?'&#3647;':'&#8365;';
+  return '<div class="ri"><div class="ric" style="background:var(--bg)">&#129534;</div><div class="rim"><div class="rin">'+xname+'</div><div class="rme">'+esc(i['ວັນທີ']||'')+' &middot; '+xdesc+'</div></div><div class="ramt"><div class="rnum">'+xamt+'</div><div class="runit">'+xcur+'</div></div></div>';
 }
 
 // HISTORY
