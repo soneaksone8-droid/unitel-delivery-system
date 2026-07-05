@@ -147,6 +147,7 @@ header{background:linear-gradient(135deg,var(--green2),var(--green));padding:16p
     <button class="ub" onclick="om('op')">&#128188; ຍອດຕັ້ງຕົ້ນ</button>
     <button class="ub" onclick="om('ck')">&#10003; ກວດເງິນ</button>
   </div>
+  <a href="transfer-report-naonua.html" style="display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:#fff;border-radius:var(--rs);padding:12px;font-size:13px;font-weight:700;text-decoration:none;margin-top:8px;font-family:'Noto Sans Lao','Noto Sans',sans-serif;">&#128202; ເບິ່ງລາຍງານລະອຽດ</a>
 
   <!-- TAB TX -->
   <div id="tab-tx">
@@ -409,6 +410,14 @@ header{background:linear-gradient(135deg,var(--green2),var(--green));padding:16p
         <div class="f"><label>ສົດ &#3647;</label><div class="aw" data-u="&#3647;"><input type="text" id="op-ct" class="mfmt" inputmode="numeric" placeholder="0"></div></div>
         <div class="f"><label>ບັນຊີ &#8365;</label><div class="aw" data-u="&#8365;"><input type="text" id="op-bl" class="mfmt" inputmode="numeric" placeholder="0"></div></div>
         <div class="f"><label>ບັນຊີ &#3647; (ລາວ+ໄທ)</label><div class="aw" data-u="&#3647;"><input type="text" id="op-bt" class="mfmt" inputmode="numeric" placeholder="0"></div></div>
+      </div>
+      <div style="background:var(--gdt);border:1.5px solid #e8d9ab;border-radius:var(--rs);padding:11px 14px;margin-bottom:12px;">
+        <div style="font-size:11.5px;font-weight:700;color:#8a6315;margin-bottom:8px;">&#128177; ຍອດ&#3647;ຕັ້ງຕົ້ນ (ສຳລັບສະຕັອກ)</div>
+        <div class="fg">
+          <div class="f" style="margin-bottom:0;"><label>&#3647;ທີ່ມີຢູ່ (ສົດ+ບັນຊີ)</label><div class="aw" data-u="&#3647;"><input type="text" id="op-init-thb" class="mfmt" inputmode="numeric" placeholder="0"></div></div>
+          <div class="f" style="margin-bottom:0;"><label>ເລດຕົ້ນທຶນ (&#8365;/&#3647;)</label><div class="aw" data-u="&#8365;/&#3647;"><input type="text" id="op-init-cost" class="mfmt" inputmode="numeric" placeholder="605"></div></div>
+        </div>
+        <div style="font-size:10.5px;color:#b8960c;margin-top:6px;">ໃສ່ຄັ້ງດຽວຕອນເລີ່ມໃຊ້ລະບົບ - ລະບົບຈຳໄວ້ຕະຫຼອດ</div>
       </div>
       <div style="font-size:12px;font-weight:700;color:var(--ink2);margin:10px 0 7px;">ຍອດຕົວຈິງ (ທ້າຍວັນ)</div>
       <div class="fg">
@@ -725,12 +734,20 @@ async function subRate(){try{const r=await(await fetch(API,{method:'POST',body:J
 async function loadOp(){
   const d=document.getElementById('op-d').value;
   try{const data=(await(await fetch(`${API}?action=sabeoOpeningBalance&branch=${BR}&date=${d}`)).json());
-  if(data){const m={cl:'openCashLak',ct:'openCashThb',bl:'openBankLak',bt:'openBankThb'};Object.keys(m).forEach(k=>{const e=document.getElementById('op-'+k);if(e)e.value=Number(data[m[k]]||0).toLocaleString('en-US');});const am={acl:'actualCashLak',act:'actualCashThb',abl:'actualBankLak',abt:'actualBankThb'};Object.keys(am).forEach(k=>{const e=document.getElementById('op-'+k);if(e){const v=data[am[k]];e.value=(v!==''&&v!=null)?Number(v).toLocaleString('en-US'):'';}});document.getElementById('op-closed').checked=!!data.closed;upLock(!!data.closed);}
+  if(data){const m={cl:'openCashLak',ct:'openCashThb',bl:'openBankLak',bt:'openBankThb'};Object.keys(m).forEach(k=>{const e=document.getElementById('op-'+k);if(e)e.value=Number(data[m[k]]||0).toLocaleString('en-US');});const am={acl:'actualCashLak',act:'actualCashThb',abl:'actualBankLak',abt:'actualBankThb'};Object.keys(am).forEach(k=>{const e=document.getElementById('op-'+k);if(e){const v=data[am[k]];e.value=(v!==''&&v!=null)?Number(v).toLocaleString('en-US'):'';}});document.getElementById('op-closed').checked=!!data.closed;
+      const oit=document.getElementById('op-init-thb');
+      const oic=document.getElementById('op-init-cost');
+      if(oit&&data.initThb)oit.value=Number(data.initThb).toLocaleString('en-US');
+      if(oic&&data.initCost)oic.value=Number(data.initCost).toLocaleString('en-US');
+      upLock(!!data.closed);}
   else{['op-cl','op-ct','op-bl','op-bt','op-acl','op-act','op-abl','op-abt'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});document.getElementById('op-closed').checked=false;upLock(false);}}catch{}
 }
 function upLock(locked){const box=document.getElementById('op-lk');const lm=document.getElementById('op-lm');const ur=document.getElementById('op-ur');const cb=document.getElementById('op-closed');const cr=document.getElementById('op-cr');if(locked){box.style.display='block';lm.style.display='flex';ur.style.display='flex';cb.disabled=true;cr.style.opacity='.5';}else{box.style.display='none';lm.style.display='none';ur.style.display='none';cb.disabled=false;cr.style.opacity='1';}}
 async function subUL(){const pw=document.getElementById('op-pw').value;if(!pw){tst('ໃສ່ລະຫັດ',true);return;}try{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({action:'sabeoUnlockDate',order:{branch:BR,date:document.getElementById('op-d').value,password:pw}})})).json();if(r.success){tst('&#10003; ປົດລ໋ອກ');document.getElementById('op-pw').value='';loadOp();}else tst(r.error||'ລະຫັດຜິດ',true);}catch{tst('ເຊື່ອມຕໍ່ບໍ່ໄດ້',true);}}
-async function subOp(){const g=id=>document.getElementById(id);const order={branch:BR,date:g('op-d').value,openCashLak:unf(g('op-cl').value),openCashThb:unf(g('op-ct').value),openBankLak:unf(g('op-bl').value),openBankThb:unf(g('op-bt').value),actualCashLak:g('op-acl').value?unf(g('op-acl').value):'',actualCashThb:g('op-act').value?unf(g('op-act').value):'',actualBankLak:g('op-abl').value?unf(g('op-abl').value):'',actualBankThb:g('op-abt').value?unf(g('op-abt').value):'',closed:g('op-closed').checked};try{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({action:'sabeoSetOpeningBalance',order})})).json();if(r.success){tst(order.closed?'&#10003; ປິດວັນ':'&#10003; ບັນທຶກ');loadOp();}else tst('ຜິດພາດ',true);}catch{tst('ເຊື່ອມຕໍ່ບໍ່ໄດ້',true);}}
+async function subOp(){const g=id=>document.getElementById(id);
+  const initThb=unf(g('op-init-thb')?g('op-init-thb').value:'');
+  const initCost=unf(g('op-init-cost')?g('op-init-cost').value:'');
+  const order={branch:BR,date:g('op-d').value,openCashLak:unf(g('op-cl').value),openCashThb:unf(g('op-ct').value),openBankLak:unf(g('op-bl').value),openBankThb:unf(g('op-bt').value),actualCashLak:g('op-acl').value?unf(g('op-acl').value):'',actualCashThb:g('op-act').value?unf(g('op-act').value):'',actualBankLak:g('op-abl').value?unf(g('op-abl').value):'',actualBankThb:g('op-abt').value?unf(g('op-abt').value):'',closed:g('op-closed').checked,initThb:initThb||'',initCost:initCost||''};try{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({action:'sabeoSetOpeningBalance',order})})).json();if(r.success){tst(order.closed?'&#10003; ປິດວັນ':'&#10003; ບັນທຶກ');loadOp();}else tst('ຜິດພາດ',true);}catch{tst('ເຊື່ອມຕໍ່ບໍ່ໄດ້',true);}}
 
 // CHECK
 async function loadCk(){const d=document.getElementById('ck-d').value;const el=document.getElementById('ck-res');el.innerHTML='<div class="ep">ກຳລັງໂຫຼດ...</div>';try{const data=(await(await fetch(`${API}?action=sabeoCashCheck&branch=${BR}&date=${d}`)).json());if(!data.hasOpening){el.innerHTML='<div class="ep">'+(data.message||'ຍັງບໍ່ໄດ້ຕັ້ງຍອດ')+'</div>';return;}const wl={cash_lak:'ສົດ &#8365;',cash_thb:'ສົດ &#3647;',bank_lak:'ບັນຊີ &#8365;',bank_thb:'ບັນຊີ &#3647; (ລາວ+ໄທ)'};let h='<div class="wg">';['cash_lak','cash_thb','bank_lak','bank_thb'].forEach(w=>{const info=data.wallets[w];if(!info)return;let dh='<div class="wd nd">ຍັງບໍ່ໄດ້ນັບ</div>';if(info.diff!==null){const cls=info.diff===0?'ok':(info.diff>0?'ok':'ng');const sign=info.diff>0?'+':'';dh=`<div class="wd ${cls}">${sign}${fmt(info.diff)}</div>`;}h+=`<div class="wi"><div class="wil">${wl[w]}</div><div class="wie">ຄວນ <b>${fmt(info.expected)}</b></div>${dh}</div>`;});h+='</div>';if(data.totalValueCheck&&data.totalValueCheck.diff!==null){const tc=data.totalValueCheck;const cls=Math.abs(tc.diff)<10?'#9bf0c4':'#ff9d8f';const sign=tc.diff>0?'+':'';h+=`<div style="background:var(--ink);color:#fff;border-radius:var(--rs);padding:12px 14px;margin-top:10px;display:flex;justify-content:space-between;"><span style="font-size:12.5px;color:#ccc;">ມູນຄ່າລວມ (ສ່ວນຕ່າງ)</span><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:${cls};">${sign}${fmt(tc.diff)} &#8365;</span></div>`;}el.innerHTML=h;}catch{el.innerHTML='<div class="ep">ໂຫຼດບໍ່ໄດ້</div>';}}
