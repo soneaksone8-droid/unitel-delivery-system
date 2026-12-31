@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ສະແກນອໍເດີ້ ຢູນິເທວ</title>
+<style>
+:root{--c:#e8590c}
+body{font-family:'Phetsarath OT','Noto Sans Lao',sans-serif;margin:0 auto;max-width:520px;padding:12px;background:#fff;color:#1c1c1c}
+button,input,select{font:inherit;padding:12px;border-radius:8px;border:1px solid #bbb;box-sizing:border-box;width:100%;background:#fff;color:#1c1c1c}
+button{background:var(--c);border:0;color:#fff;margin-top:8px}
+.menu button{padding:24px;font-size:1.2rem}
+.menu .r{background:#b3261e}
+.item{border:1px solid #bbb;border-left:6px solid var(--c);border-radius:8px;padding:10px;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+label{font-size:.85rem}
+.grey{background:#666}
+#msg{position:sticky;top:0;padding:8px;background:#fff3bf}
+#msg:empty{display:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h2>ຢູນິເທວ — ສະແກນອໍເດີ້</h2>
+<div id="msg"></div>
+
+<div id="home" class="menu">
+  <select id="branch"><option value="khambun">ສາຂາ ຄຳບຸນ</option><option value="naonua">ສາຂາ ໜາວເໜືອ</option></select>
+  <button onclick="openMode('out',false)">ອໍເດີ້ຝາກໄປ</button>
+  <button onclick="openMode('in',false)">ອໍເດີ້ຝາກມາ</button>
+  <button class="r" onclick="openMode('out',true)">ຕີກັບ (ຂອງຝາກໄປ)</button>
+  <button class="r" onclick="openMode('in',true)">ຕີກັບ (ຂອງຝາກມາ)</button>
+  <button class="grey" onclick="setApi()">ຕັ້ງຄ່າ URL ລະບົບ</button>
+</div>
+
+<div id="work" hidden>
+  <button class="grey" onclick="back()">ກັບໜ້າຫຼັກ</button>
+  <h3 id="title"></h3>
+  <div id="reader"></div>
+  <div class="grid">
+    <input id="manual" inputmode="numeric" placeholder="ພິມເລກ (ບິນຈີກ/ມົວ)">
+    <button onclick="add(manual.value);manual.value=''" style="margin:0">ເພີ່ມ</button>
+  </div>
+  <div id="list"></div>
+  <button id="save" onclick="saveAll()"></button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let type, isReturn, items=[], scanner, busy=false, pending=new Set();
+const say=t=>$('msg').textContent=t;
+// ລິ້ງ ?branch=khambun ຫຼື ?branch=naonua ຈະລັອກສາຂາໃຫ້
+const fixed=new URLSearchParams(location.search).get('branch');
+if([...$('branch').options].some(o=>o.value===fixed)){$('branch').value=fixed;$('branch').disabled=true;}
+const api=()=>localStorage.getItem('api')||'';
+function setApi(){const u=prompt('ວາງ URL Web App (ລົງທ້າຍ /exec)',api());if(u)localStorage.setItem('api',u.trim());}
+const get=async p=>{const r=await (await fetch(api()+'?'+new URLSearchParams(p))).json();if(r.error)throw Error(r.error);return r;};
+const post=async(action,order)=>(await fetch(api(),{method:'POST',body:JSON.stringify({action,order})})).json();
+
+async function openMode(t,ret){
+  if(!api())setApi(); if(!api())return;
+  type=t;isReturn=ret;items=[];say('');
+  $('title').textContent=(ret?'ຕີກັບ: ':'ອໍເດີ້: ')+(t==='out'?'ຝາກໄປ':'ຝາກມາ');
+  $('home').hidden=true;$('work').hidden=false;render();
+  try{
+    scanner=new Html5Qrcode('reader',{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE]});
+    await scanner.start({facingMode:'environment'},{fps:10,qrbox:220},add);
+  }catch(e){say('ເປີດກ້ອງບໍ່ໄດ້: ກວດການອະນຸຍາດກ້ອງ ແລະ ເປີດຜ່ານ https');}
+}
+async function back(){
+  if(busy)return;
+  if(items.length&&!confirm('ຍັງບໍ່ໄດ້ບັນທຶກ ອອກເລີຍບໍ?'))return;
+  try{await scanner.stop();scanner.clear();}catch(e){}
+  items=[];$('work').hidden=true;$('home').hidden=false;say('');
+}
+function beep(){
+  const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=1200;o.start();o.stop(a.currentTime+.12);
+  o.onended=()=>a.close();navigator.vibrate&&navigator.vibrate(100);
+}
+async function add(text){
+  const code=String(text).trim(), mode=type+isReturn, key=mode+code;
+  if(!/^\d{8,14}$/.test(code)){if(code)say('ບໍ່ແມ່ນເລກອໍເດີ້: '+code);return;}
+  if(busy||pending.has(key)||items.some(i=>i.code===code))return;
+  pending.add(key);
+  const branch=$('branch').value;
+  try{
+    let order={};
+    if(isReturn){
+      const r=await get({action:'search',type,branch,searchCode:code,pageSize:50});
+      order=r.items.find(o=>String(o.trackingCode)===code);
+      if(!order){say('ບໍ່ພົບເລກ '+code+' ໃນລາຍການເດີມ');return;}
+    }else if((await get({action:'checkDuplicate',trackingCode:code,branch})).isDuplicate){
+      say('ເລກຊ້ຳ ບັນທຶກແລ້ວ: '+code);return;
+    }
+    if(mode!==type+isReturn||$('work').hidden||items.some(i=>i.code===code))return;
+    items.unshift({code,branch,id:order.id,name:order.receiverName||'',phone:order.phone||'',o:'',d:'',cod:'',reason:'ບໍ່ມາຮັບ'});
+    beep();say('ເພີ່ມແລ້ວ: '+code);render();
+  }catch(e){say('ກວດບໍ່ໄດ້: '+e.message);}
+  finally{setTimeout(()=>pending.delete(key),2000);}
+}
+function render(){
+  $('list').replaceChildren(...items.map((it,n)=>{
+    const box=document.createElement('div');box.className='item';
+    const head=document.createElement('b');head.textContent=(items.length-n)+'. '+it.code+(isReturn?' '+it.name+' '+it.phone:'');
+    const g=document.createElement('div');g.className='grid';
+    const fields=isReturn?[['reason','ສາເຫດຕີກັບ']]:[['name','ຊື່ຜູ້ຮັບ'],['phone','ເບີໂທ','tel'],['o','ຈ່າຍຕົ້ນທາງ','numeric'],['d','ຈ່າຍປາຍທາງ','numeric'],['cod','COD (ຖ້າມີ)','numeric']];
+    fields.forEach(([k,t,m])=>{
+      const l=document.createElement('label'),i=document.createElement('input');
+      l.textContent=t;i.value=it[k];if(m)i.inputMode=m;
+      i.oninput=()=>it[k]=i.value;l.append(i);g.append(l);
+    });
+    const del=document.createElement('button');del.className='grey';del.textContent='ລຶບ';
+    del.onclick=()=>{if(!busy){items.splice(n,1);render();}};
+    box.append(head,g,del);return box;
+  }));
+  $('save').textContent='ບັນທຶກ '+items.length+' ລາຍການ';
+  $('save').disabled=!items.length;
+}
+const num=v=>Number(String(v).replace(/[^\d]/g,''))||0;
+async function saveAll(){
+  if(busy)return;busy=true;$('save').disabled=true;
+  const failed=[];let ok=0,err='';
+  for(const it of [...items]){
+    say('ກຳລັງບັນທຶກ '+(ok+failed.length+1)+'/'+items.length);
+    try{
+      const r=isReturn
+        ?await post(type==='in'?'markAsReturned':'markReturnedOut',{id:it.id,branch:it.branch,reason:it.reason})
+        :await post('addOrder',{type,branch:it.branch,trackingCode:it.code,receiverName:it.name,phone:it.phone,payOrigin:num(it.o),payDestination:num(it.d),hasCod:num(it.cod)>0,codAmount:num(it.cod)});
+      if(!r.success)throw Error(r.error);ok++;
+    }catch(e){failed.push(it);err=it.code+': '+e.message;}
+  }
+  items=failed;busy=false;render();
+  say('ບັນທຶກສຳເລັດ '+ok+(failed.length?' | ບໍ່ສຳເລັດ '+failed.length+' — '+err:''));
+}
+</script>
+</body>
+</html>
