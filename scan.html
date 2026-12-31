@@ -58,6 +58,16 @@ label{display:block;margin-top:8px;font-size:.85rem;color:#475569}
 #msg{padding:10px 14px;background:#fef9c3}
 #msg:empty{display:none}
 #msg.ok{background:#dcfce7}#msg.no{background:#fee2e2}
+#msg{position:fixed;left:14px;right:14px;bottom:16px;z-index:8;border-radius:12px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.2);pointer-events:none}
+#pop{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:rgba(15,23,42,.6)}
+.box{width:100%;max-width:340px;padding:28px 20px;border-radius:24px;background:#fff;text-align:center;animation:slide .25s ease}
+#pi{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 14px;border-radius:50%;font-size:3rem;font-weight:800;background:#fee2e2;color:#dc2626}
+.ok #pi{background:#dcfce7;color:#16a34a}
+.load #pi{background:none;border:8px solid #e2e8f0;border-top-color:#2563eb;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#pt{font-size:1.5rem;font-weight:800}
+#px{margin-top:8px;font-size:1.05rem;overflow-wrap:anywhere}
+.load #pb{display:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -68,6 +78,7 @@ label{display:block;margin-top:8px;font-size:.85rem;color:#475569}
   <select id="branch" aria-label="ສາຂາ"><option value="khambun">ສາຂາຄຳບຸນ</option><option value="naonua">ສາຂານາວເໜືອ</option></select>
 </header>
 <div id="msg"></div>
+<div id="pop" role="alertdialog" aria-labelledby="pt" hidden><div class="box" id="pbox"><div id="pi"></div><div id="pt"></div><div id="px"></div><button id="pb" onclick="closePop()">ຕົກລົງ</button></div></div>
 <main>
   <div id="home">
     <div class="cards">
@@ -136,7 +147,14 @@ function beep(good){
   o.frequency.value=good?1200:300;o.start();o.stop(a.currentTime+(good?.12:.5));o.onended=()=>a.close();
   navigator.vibrate&&navigator.vibrate(good?100:[200,100,200]);
 }
-const fail=t=>{say(t,'no');beep(false);};
+let closed=0;
+function pop(kind,title,text){
+  $('pbox').className='box '+kind;$('pi').textContent={ok:'✓',no:'!',load:''}[kind];
+  $('pt').textContent=title;$('px').textContent=text||'';$('pop').hidden=false;
+}
+function closePop(){$('pop').hidden=true;closed=Date.now();}
+const fail=(t,title)=>{say('');pop('no',title||(/ຊ້ຳ|ແລ້ວ/.test(t)?'ເລກອໍເດີ້ຊ້ຳ!':'ກວດຄືນ'),t);beep(false);};
+const fmt=v=>v===''?'':Number(v).toLocaleString('de-DE');
 const get=async p=>{const r=await (await fetch(API+'?'+new URLSearchParams(p))).json();if(r.error)throw Error(r.error);return r;};
 const post=async(action,order)=>(await fetch(API,{method:'POST',body:JSON.stringify({action,order})})).json();
 
@@ -159,11 +177,12 @@ async function leave(){
 }
 async function add(text){
   const code=String(text).trim(), s=session;
-  if(!code||busy||recent.has(code))return;
+  if(!code||busy||!$('pop').hidden||Date.now()-closed<1500||recent.has(code))return;
   recent.add(code);setTimeout(()=>recent.delete(code),3000);
   if(!/^\d{8,14}$/.test(code))return fail('ບໍ່ແມ່ນເລກອໍເດີ້: '+code);
-  if(items.some(i=>i.code===code))return fail('ຢູ່ໃນລາຍການແລ້ວ: '+code);
+  if(items.some(i=>i.code===code))return fail('ມີເລກອໍເດີ້ນີ້ໃນລາຍການແລ້ວ: '+code);
   const branch=$('branch').value;
+  pop('load','ກຳລັງກວດເລກ...',code);
   try{
     let found={};
     if(isReturn){
@@ -171,9 +190,10 @@ async function add(text){
       found=r.items.find(o=>String(o.trackingCode)===code);
       if(!found)return fail('ບໍ່ພົບ '+code+' ໃນລາຍການ'+sideName());
     }else if((await get({action:'checkDuplicate',trackingCode:code,branch})).isDuplicate){
-      return fail('ເລກຊ້ຳ ບັນທຶກແລ້ວ: '+code);
+      return fail('ອໍເດີ້ເກົ່າ ມີເລກນີ້ບັນທຶກແລ້ວ: '+code);
     }
-    if(s!==session||items.some(i=>i.code===code))return;
+    if(s!==session||items.some(i=>i.code===code))return closePop();
+    $('pop').hidden=true;
     const it={code,branch,id:found.id,name:'',phone:'',o:'',d:'',hasCod:false,cod:'',reason:'ບໍ່ມາຮັບເກີນກຳນົດ'};
     items.push(it);card(it,found);count();
     beep(true);say('ເພີ່ມແລ້ວ: '+code,'ok');
@@ -188,11 +208,11 @@ function bind(box,it){
   box.querySelectorAll('[data-k]').forEach(i=>{
     const k=i.dataset.k;
     if(i.type==='checkbox'){i.checked=it.hasCod;el('cod').hidden=!it.hasCod;}
-    else if(it[k]!==undefined)i.value=it[k];
+    else if(it[k]!==undefined)i.value=['o','d','cod'].includes(k)?fmt(it[k]):it[k];
     i.oninput=()=>{
       if(i.type==='checkbox'){it.hasCod=i.checked;el('cod').hidden=!i.checked;return;}
-      if(['o','d','cod'].includes(k))i.value=i.value.replace(/\D/g,'');
-      it[k]=i.value;
+      if(['o','d','cod'].includes(k)){it[k]=i.value.replace(/\D/g,'');i.value=fmt(it[k]);}
+      else it[k]=i.value;
       if(k==='o'||k==='d')lock();
     };
   });
@@ -224,7 +244,7 @@ function row(o){
   left.append(el('span','code',code));
   if(o.receiverName)left.append(el('span','tag',o.receiverName));
   const b=el('button','mini');b.innerHTML=icon('pen')+'ແກ້ໄຂ';b.onclick=()=>edit(o,box);
-  const tag=(cls,name,v)=>{if(Number(v)>0)money.append(el('span','tag '+cls,name+' '+Number(v).toLocaleString('en-US')));};
+  const tag=(cls,name,v)=>{if(Number(v)>0)money.append(el('span','tag '+cls,name+' '+Number(v).toLocaleString('de-DE')));};
   tag('d','ປາຍທາງ',o.payDestination);tag('o','ຕົ້ນທາງ',o.payOrigin);if(o.hasCod)tag('c','COD',o.codAmount);
   top.append(left,b);low.append(el('small','',o.date),money);box.append(top,low);return box;
 }
@@ -238,14 +258,14 @@ function edit(o,box){
   cancel.onclick=()=>box.replaceWith(row(o));
   save.onclick=async()=>{
     err.textContent=!it.date?'ຍັງບໍ່ໄດ້ໃສ່ວັນທີ':!it.code.trim()?'ຍັງບໍ່ໄດ້ໃສ່ເລກອໍເດີ້':check(it,false);
-    if(err.textContent)return;
-    save.disabled=cancel.disabled=true;
+    if(err.textContent)return fail(err.textContent);
+    save.disabled=cancel.disabled=true;pop('load','ກຳລັງບັນທຶກ...',it.code);
     const u={date:it.date,trackingCode:it.code.trim(),receiverName:it.name.trim(),phone:it.phone,payOrigin:Number(it.o),payDestination:Number(it.d),hasCod:it.hasCod,codAmount:it.hasCod?Number(it.cod):0,note:it.note};
     try{
       const r=await post('updateOrder',{id:o.id,type,branch,...u});
       if(!r.success)throw Error(r.error);
-      fresh.add(u.trackingCode);box.replaceWith(row({...o,...u}));say('ແກ້ໄຂສຳເລັດ','ok');
-    }catch(e){err.textContent=e.message;save.disabled=cancel.disabled=false;}
+      fresh.add(u.trackingCode);box.replaceWith(row({...o,...u}));pop('ok','ແກ້ໄຂສຳເລັດ',u.trackingCode);
+    }catch(e){err.textContent=e.message;save.disabled=cancel.disabled=false;fail(e.message);}
   };
 }
 function card(it,found){
@@ -279,7 +299,7 @@ async function saveAll(){
   busy=true;$('save').disabled=true;
   let ok=0;const total=items.length;
   for(const it of [...items]){
-    say('ກຳລັງບັນທຶກ... '+ok+'/'+total);
+    pop('load','ກຳລັງບັນທຶກ...',ok+1+'/'+total);
     try{
       const r=isReturn
         ?await post(side==='in'?'markAsReturned':'markReturnedOut',{id:it.id,branch:it.branch,reason:it.reason})
@@ -289,7 +309,8 @@ async function saveAll(){
     }catch(e){mark(it,e.message);}
   }
   busy=false;count();
-  if(items.length)fail('ສຳເລັດ '+ok+' | ບໍ່ສຳເລັດ '+items.length+' (ຂອບແດງ)');else say('ບັນທຶກສຳເລັດ '+ok+' ລາຍການ','ok');
+  if(items.length){const e=items[0].box.querySelector('.err').textContent;fail('ສຳເລັດ '+ok+' | ບໍ່ສຳເລັດ '+items.length+'. '+items[0].code+': '+e,/ຊ້ຳ/.test(e)?'ເລກອໍເດີ້ຊ້ຳ!':'ບັນທຶກບໍ່ຄົບ');}
+  else{pop('ok','ບັນທຶກສຳເລັດ',ok+' ລາຍການ ('+(isReturn?'ຕີກັບ ':'')+sideName()+')');beep(true);}
 }
 show('home');
 </script>
