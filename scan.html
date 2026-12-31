@@ -4,62 +4,98 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ສະແກນອໍເດີ້ ຢູນິເທວ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;800&display=swap">
 <style>
-:root{--c:#444}
-body{font-family:'Phetsarath OT','Noto Sans Lao',sans-serif;margin:0 auto;max-width:520px;background:#fff;color:#1c1c1c}
-header{position:sticky;top:0;z-index:5;background:var(--c);color:#fff;padding:14px;font-size:1.3rem;font-weight:700}
-main{padding:12px}
-button,input,select{font:inherit;padding:12px;border-radius:8px;border:1px solid #bbb;box-sizing:border-box;width:100%;background:#fff;color:#1c1c1c}
-button{background:var(--c);border:0;color:#fff;margin-top:10px;font-weight:700}
-button:disabled{opacity:.4}
-input:disabled{background:#ddd}
-.big{padding:34px;font-size:1.4rem}
-.out{background:#c2531f}.in{background:#1667b7}.red{background:#b3261e}.grey{background:#666}
-.item{border:2px solid var(--c);border-radius:8px;padding:10px;margin-top:10px}
-.item.bad{border-color:#b3261e;background:#fdecea}
-.err{color:#b3261e;font-weight:700}
-label{display:block;margin-top:8px;font-size:.9rem}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+:root{--c:#1e293b}
+*{box-sizing:border-box}
+body{font-family:'Noto Sans Lao','Phetsarath OT',sans-serif;margin:0 auto;max-width:520px;background:#f4f6f9;color:#0f172a}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border-bottom:4px solid var(--c)}
+header.ret{background:#dc2626;color:#fff}
+#head{flex:1;font-weight:800;font-size:1.05rem}
+#back{width:40px;height:40px;flex:none;border-radius:50%;padding:0;margin:0;background:#f1f5f9;color:#475569}
+#branch{width:auto;border-radius:99px;background:#f1f5f9;border:0;padding:8px 12px;font-weight:600}
+main{padding:14px}
+button,input,select{font:inherit;color:#0f172a}
+input,select{width:100%;padding:11px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+input:disabled{background:#e2e8f0}
 input[type=checkbox]{width:auto;margin-right:8px}
-#msg{padding:10px;background:#fff3bf}
+button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:12px;border:0;border-radius:12px;background:var(--c);color:#fff;font-weight:600}
+button:disabled{opacity:.4}
+button.grey{background:#f1f5f9;color:#475569}
+button.ghost{background:none;border:1px solid #cbd5e1;color:#475569;margin-top:28px;font-weight:500}
+svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card,.item,button.card{background:#fff;color:#0f172a;border:1px solid transparent;border-radius:16px;box-shadow:0 2px 10px rgba(15,23,42,.07)}
+.item{padding:12px;margin-top:10px}
+.item.bad{border-color:#dc2626;background:#fef2f2}
+.cards,.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.tile{flex-direction:column;padding:22px 8px;font-size:1.15rem;font-weight:800}
+small{font-weight:400;font-size:.8rem;color:#64748b}
+.ic{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:14px;background:#eff6ff;color:#2563eb}
+.tile .ic{width:64px;height:64px;border-radius:50%}
+.tile .ic svg{width:32px;height:32px}
+.ic.o{background:#fff7ed;color:#ea580c}.ic.r{background:#fef2f2;color:#dc2626}
+button.hero{flex-direction:column;padding:34px;font-size:1.3rem;font-weight:800;border-radius:20px;background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
+button.hero.out{background:linear-gradient(135deg,#fb923c,#ea580c)}
+.hero svg{width:48px;height:48px}
+button.menu{justify-content:flex-start;text-align:left}
+.menu b{flex:1;font-weight:600}
+.flex{display:flex;gap:8px;margin-top:8px}
+.flex button{width:auto;margin:0}
+.pill{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:99px;background:#e2e8f0;font-size:.85rem}
+.pill:empty{display:none}
+.line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.line+.line{margin-top:6px}
+.code{font-weight:800}
+.tag{padding:2px 8px;border-radius:99px;font-size:.78rem;font-weight:600;background:#dbeafe;color:#1d4ed8;margin-left:6px}
+.tag.d{background:#ffedd5;color:#c2410c}.tag.o{background:#dcfce7;color:#15803d}.tag.c{background:#f3e8ff;color:#7e22ce}
+button.mini{width:auto;margin:0;padding:6px 10px;gap:4px;font-size:.85rem;background:#f1f5f9;color:#475569}
+.mini svg{width:15px;height:15px}
+.item.new{animation:slide .35s ease,glow 3s ease forwards}
+@keyframes slide{from{opacity:0;transform:translateY(-14px)}}
+@keyframes glow{0%,66%{background:#dcfce7}100%{background:#fff}}
+.err{color:#dc2626;font-weight:600}
+label{display:block;margin-top:8px;font-size:.85rem;color:#475569}
+#msg{padding:10px 14px;background:#fef9c3}
 #msg:empty{display:none}
-#msg.ok{background:#c3f0c8}#msg.no{background:#ffc9c9}
+#msg.ok{background:#dcfce7}#msg.no{background:#fee2e2}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header id="head">ຢູນິເທວ ສະແກນ</header>
+<header>
+  <button id="back" data-i="back" aria-label="ກັບຄືນ" onclick="back()" hidden></button>
+  <div id="head">ຢູນິເທວ ສະແກນ</div>
+  <select id="branch" aria-label="ສາຂາ"><option value="khambun">ສາຂາຄຳບຸນ</option><option value="naonua">ສາຂານາວເໜືອ</option></select>
+</header>
 <div id="msg"></div>
 <main>
   <div id="home">
-    <select id="branch"><option value="khambun">ສາຂາຄຳບຸນ</option><option value="naonua">ສາຂານາວເໜືອ</option></select>
-    <button class="big out" onclick="openSide('out')">↗ ຝາກໄປ</button>
-    <button class="big in" onclick="openSide('in')">↙ ຝາກມາ</button>
-    <button class="grey" onclick="location.href=$('branch').value==='naonua'?'index-naonua':'./'">ກັບໜ້າບັນທຶກເກົ່າ</button>
+    <div class="cards">
+      <button class="card tile" onclick="openSide('out')"><span class="ic o" data-i="up"></span>ຝາກໄປ<small>ສະແກນສົ່ງອອກ</small></button>
+      <button class="card tile" onclick="openSide('in')"><span class="ic" data-i="down"></span>ຝາກມາ<small>ສະແກນຮັບເຂົ້າ</small></button>
+    </div>
+    <button class="ghost" onclick="location.href=$('branch').value==='naonua'?'index-naonua':'./'">ກັບໜ້າບັນທຶກເກົ່າ</button>
   </div>
   <div id="side" hidden>
-    <button class="big" id="bNew" onclick="openScan(false)"></button>
-    <button class="big red" id="bRet" onclick="openScan(true)"></button>
-    <button class="grey" onclick="openHist()">📋 ລາຍການທີ່ບັນທຶກ / ແກ້ໄຂ</button>
-    <button class="grey" onclick="show('home')">← ໜ້າຫຼັກ</button>
+    <button id="bNew" class="hero" onclick="openScan(false)"><span data-i="scan"></span><span id="tNew"></span></button>
+    <button class="card menu" onclick="openScan(true)"><span class="ic r" data-i="undo"></span><b id="tRet"></b><span data-i="next"></span></button>
+    <button class="card menu" onclick="openHist()"><span class="ic" data-i="list"></span><b>ລາຍການທີ່ບັນທຶກ / ແກ້ໄຂ</b><span data-i="next"></span></button>
   </div>
   <div id="hist" hidden>
-    <button class="grey" onclick="openSide(side)">← ກັບຄືນ</button>
-    <label>ວັນທີ (ປະວ່າງ = ທັງໝົດ)<input id="fDate" type="date"></label>
-    <label>ຄົ້ນຫາເລກອໍເດີ້<input id="fCode" inputmode="numeric"></label>
-    <button onclick="load(1)">ຄົ້ນຫາ</button>
+    <input id="fDate" type="date" aria-label="ວັນທີ (ປະວ່າງ = ທັງໝົດ)">
+    <div class="flex"><input id="fCode" inputmode="numeric" placeholder="ເລກອໍເດີ້"><button onclick="load(1)">ຄົ້ນຫາ</button></div>
+    <span class="pill" id="total"></span>
     <div id="rows"></div>
-    <div class="grid"><button id="prev" onclick="load(page-1)">← ກ່ອນໜ້າ</button><button id="next" onclick="load(page+1)">ຖັດໄປ →</button></div>
+    <div class="grid"><button class="grey" id="prev" onclick="load(page-1)">ກ່ອນໜ້າ</button><button class="grey" id="next" onclick="load(page+1)">ຖັດໄປ</button></div>
   </div>
   <div id="work" hidden>
-    <button class="grey" onclick="leave()">← ກັບຄືນ</button>
     <div id="reader"></div>
     <div class="grid">
       <input id="manual" inputmode="numeric" placeholder="ພິມເລກ (ບິນຈີກ)">
       <button onclick="add($('manual').value);$('manual').value=''">ເພີ່ມ</button>
     </div>
     <div id="list"></div>
-    <button id="save" class="big" onclick="saveAll()"></button>
+    <button id="save" onclick="saveAll()"></button>
   </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
@@ -73,17 +109,27 @@ if(['khambun','naonua'].includes(fixed)){$('branch').value=fixed;$('branch').dis
 const sideName=()=>side==='out'?'ຝາກໄປ':'ຝາກມາ';
 const branchName=()=>$('branch').selectedOptions[0].text;
 function say(t,c){$('msg').textContent=t;$('msg').className=c||'';}
-function paint(color,title){document.documentElement.style.setProperty('--c',color);$('head').textContent=title;}
-function show(v){
-  ['home','side','work','hist'].forEach(x=>$(x).hidden=x!==v);say('');
-  if(v==='home')paint('#444','ຢູນິເທວ ສະແກນ');
+let view='home';
+const fresh=new Set();
+const P={back:'M19 12H5M12 19l-7-7 7-7',up:'M7 17 17 7M7 7h10v10',down:'M17 7 7 17M17 17H7V7',scan:'M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4M7 8v8M12 8v8M17 8v8',undo:'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',next:'m9 6 6 6-6 6',pen:'M17 3l4 4L8 20H4v-4z'};
+const icon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+P[n]+'"/></svg>';
+document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i));
+function paint(color,title){
+  document.documentElement.style.setProperty('--c',color);$('head').textContent=title;
+  document.querySelector('header').classList.toggle('ret',color==='#dc2626');
 }
+function show(v){
+  view=v;['home','side','work','hist'].forEach(x=>$(x).hidden=x!==v);say('');
+  $('back').hidden=v==='home';$('branch').hidden=v!=='home';
+  if(v==='home')paint('#1e293b','ຢູນິເທວ ສະແກນ');
+}
+function back(){if(view==='work')leave();else if(view==='hist')openSide(side);else show('home');}
 function openSide(s){
   side=s;show('side');
-  paint(s==='out'?'#c2531f':'#1667b7',sideName()+' — '+branchName());
-  $('bNew').className='big '+s;
-  $('bNew').textContent='📷 ສະແກນ'+sideName();
-  $('bRet').textContent='↩ ສະແກນຕີກັບ ('+sideName()+')';
+  paint(s==='out'?'#ea580c':'#2563eb',sideName()+' — '+branchName());
+  $('bNew').className='hero '+s;
+  $('tNew').textContent='ສະແກນ'+sideName();
+  $('tRet').textContent='ສະແກນຕີກັບ ('+sideName()+')';
 }
 function beep(good){
   const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);
@@ -97,7 +143,7 @@ const post=async(action,order)=>(await fetch(API,{method:'POST',body:JSON.string
 async function openScan(ret){
   if(starting)return; starting=true;
   isReturn=ret;items=[];session++;recent.clear();$('list').replaceChildren();show('work');
-  paint(ret?'#b3261e':side==='out'?'#c2531f':'#1667b7',(ret?'↩ ຕີກັບ ':'')+sideName()+' — '+branchName());
+  paint(ret?'#dc2626':side==='out'?'#ea580c':'#2563eb',(ret?'ຕີກັບ ':'')+sideName()+' — '+branchName());
   count();
   try{
     scanner=new Html5Qrcode('reader',{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE]});
@@ -155,28 +201,32 @@ function bind(box,it){
 let page=1, loadNo=0;
 function openHist(){
   show('hist');
-  paint(side==='out'?'#c2531f':'#1667b7','ລາຍການ'+sideName()+' — '+branchName());
+  paint(side==='out'?'#ea580c':'#2563eb','ລາຍການ'+sideName()+' — '+branchName());
   $('fDate').value=new Date().toLocaleDateString('en-CA');$('fCode').value='';
   load(1);
 }
 async function load(n){
   const no=++loadNo;
-  $('rows').textContent='ກຳລັງໂຫຼດ...';$('prev').disabled=$('next').disabled=true;say('');
+  $('rows').replaceChildren();$('total').textContent='ກຳລັງໂຫຼດ...';$('prev').disabled=$('next').disabled=true;say('');
   try{
     const r=await get({action:'search',type:side,branch:$('branch').value,date:$('fDate').value,searchCode:$('fCode').value.trim(),page:n,pageSize:15});
     if(no!==loadNo)return;
     page=r.page;$('prev').disabled=page<=1;$('next').disabled=page>=r.totalPages;
-    $('rows').textContent=r.items.length?'ທັງໝົດ '+r.totalCount+' ລາຍການ (ໜ້າ '+page+'/'+r.totalPages+')':'ບໍ່ມີລາຍການ';
+    $('total').textContent=r.items.length?'ທັງໝົດ '+r.totalCount+' ລາຍການ (ໜ້າ '+page+'/'+r.totalPages+')':'ບໍ່ມີລາຍການ';
     r.items.forEach(o=>$('rows').append(row(o)));
-  }catch(e){if(no===loadNo){$('rows').textContent='';say('ໂຫຼດບໍ່ໄດ້: '+e.message,'no');}}
+  }catch(e){if(no===loadNo){$('total').textContent='';say('ໂຫຼດບໍ່ໄດ້: '+e.message,'no');}}
 }
 function row(o){
-  const box=document.createElement('div');box.className='item';
-  const n=v=>Number(v).toLocaleString('en-US');
-  const info=document.createElement('div');info.style.whiteSpace='pre-line';
-  info.textContent=o.trackingCode+'  •  '+o.date+'\n'+o.receiverName+' '+o.phone+'\nຕົ້ນທາງ '+n(o.payOrigin)+' | ປາຍທາງ '+n(o.payDestination)+(o.hasCod?' | COD '+n(o.codAmount):'');
-  const b=document.createElement('button');b.textContent='✏️ ແກ້ໄຂ';b.onclick=()=>edit(o,box);
-  box.append(info,b);return box;
+  const box=document.createElement('div'), code=String(o.trackingCode);box.className='item';
+  if(fresh.delete(code))box.classList.add('new');
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text||'';return e;};
+  const top=el('div','line'),low=el('div','line'),left=el('div',''),money=el('div','');
+  left.append(el('span','code',code));
+  if(o.receiverName)left.append(el('span','tag',o.receiverName));
+  const b=el('button','mini');b.innerHTML=icon('pen')+'ແກ້ໄຂ';b.onclick=()=>edit(o,box);
+  const tag=(cls,name,v)=>{if(Number(v)>0)money.append(el('span','tag '+cls,name+' '+Number(v).toLocaleString('en-US')));};
+  tag('d','ປາຍທາງ',o.payDestination);tag('o','ຕົ້ນທາງ',o.payOrigin);if(o.hasCod)tag('c','COD',o.codAmount);
+  top.append(left,b);low.append(el('small','',o.date),money);box.append(top,low);return box;
 }
 function edit(o,box){
   const s=v=>Number(v)?String(v):'';
@@ -194,12 +244,13 @@ function edit(o,box){
     try{
       const r=await post('updateOrder',{id:o.id,type,branch,...u});
       if(!r.success)throw Error(r.error);
-      box.replaceWith(row({...o,...u}));say('ແກ້ໄຂສຳເລັດ','ok');
+      fresh.add(u.trackingCode);box.replaceWith(row({...o,...u}));say('ແກ້ໄຂສຳເລັດ','ok');
     }catch(e){err.textContent=e.message;save.disabled=cancel.disabled=false;}
   };
 }
 function card(it,found){
-  const box=document.createElement('div');box.className='item';
+  const box=document.createElement('div');box.className='item new';
+  box.onanimationend=e=>{if(e.animationName==='glow')box.classList.remove('new');};
   const ret='<label>ສາເຫດຕີກັບ<select data-k="reason"><option>ບໍ່ມາຮັບເກີນກຳນົດ</option><option>ເຄື່ອງແຕກຫັກ</option><option>ອື່ນໆ</option></select></label>';
   box.innerHTML='<b></b>'+(isReturn?'<div class="who"></div>'+ret:FORM)+'<div class="err"></div><button class="grey">ລຶບ</button>';
   box.querySelector('b').textContent=it.code;
@@ -234,12 +285,13 @@ async function saveAll(){
         ?await post(side==='in'?'markAsReturned':'markReturnedOut',{id:it.id,branch:it.branch,reason:it.reason})
         :await post('addOrder',{type:side,branch:it.branch,trackingCode:it.code,receiverName:it.name.trim(),phone:it.phone,payOrigin:Number(it.o),payDestination:Number(it.d),hasCod:it.hasCod,codAmount:it.hasCod?Number(it.cod):0});
       if(!r.success)throw Error(r.error);
-      ok++;items.splice(items.indexOf(it),1);it.box.remove();
+      ok++;if(!isReturn)fresh.add(it.code);items.splice(items.indexOf(it),1);it.box.remove();
     }catch(e){mark(it,e.message);}
   }
   busy=false;count();
   if(items.length)fail('ສຳເລັດ '+ok+' | ບໍ່ສຳເລັດ '+items.length+' (ຂອບແດງ)');else say('ບັນທຶກສຳເລັດ '+ok+' ລາຍການ','ok');
 }
+show('home');
 </script>
 </body>
 </html>
