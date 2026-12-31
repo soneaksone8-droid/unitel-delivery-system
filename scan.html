@@ -114,7 +114,12 @@ label{display:block;margin-top:8px;font-size:.85rem;color:#475569}
 const API='https://script.google.com/macros/s/AKfycbzbBSy_vIFkj3A9Q5j0ZDUwF-t8oszRt2kFMz9cB6OsaMqiI0t__syteoP_hM4Mt_Zu/exec';
 const $=id=>document.getElementById(id);
 let side, isReturn, items=[], scanner, busy=false, starting=false, session=0;
-const recent=new Set();
+const seen=new Map();
+function camera(text){
+  const code=String(text).trim(), last=seen.get(code)||0;
+  seen.set(code,Date.now());
+  if(Date.now()-last>2500)add(code);
+}
 const fixed=new URLSearchParams(location.search).get('branch');
 if(['khambun','naonua'].includes(fixed)){$('branch').value=fixed;$('branch').disabled=true;}
 const sideName=()=>side==='out'?'ຝາກໄປ':'ຝາກມາ';
@@ -160,12 +165,12 @@ const post=async(action,order)=>(await fetch(API,{method:'POST',body:JSON.string
 
 async function openScan(ret){
   if(starting)return; starting=true;
-  isReturn=ret;items=[];session++;recent.clear();$('list').replaceChildren();show('work');
+  isReturn=ret;items=[];session++;seen.clear();$('list').replaceChildren();show('work');
   paint(ret?'#dc2626':side==='out'?'#ea580c':'#2563eb',(ret?'ຕີກັບ ':'')+sideName()+' — '+branchName());
   count();
   try{
     scanner=new Html5Qrcode('reader',{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE]});
-    await scanner.start({facingMode:'environment'},{fps:10,qrbox:220},add);
+    await scanner.start({facingMode:'environment'},{fps:10,qrbox:220},camera);
   }catch(e){say('ເປີດກ້ອງບໍ່ໄດ້: ອະນຸຍາດກ້ອງກ່ອນ ຫຼື ພິມເລກເອງ','no');}
   starting=false;
 }
@@ -177,8 +182,7 @@ async function leave(){
 }
 async function add(text){
   const code=String(text).trim(), s=session;
-  if(!code||busy||!$('pop').hidden||Date.now()-closed<1500||recent.has(code))return;
-  recent.add(code);setTimeout(()=>recent.delete(code),3000);
+  if(!code||busy||!$('pop').hidden)return;
   if(!/^\d{8,14}$/.test(code))return fail('ບໍ່ແມ່ນເລກອໍເດີ້: '+code);
   if(items.some(i=>i.code===code))return fail('ມີເລກອໍເດີ້ນີ້ໃນລາຍການແລ້ວ: '+code);
   const branch=$('branch').value;
@@ -276,12 +280,17 @@ function card(it,found){
   box.querySelector('b').textContent=it.code;
   if(isReturn)box.querySelector('.who').textContent=(found.receiverName||'')+' '+(found.phone||'');
   bind(box,it);
-  box.querySelector('button').onclick=()=>{if(busy)return;items.splice(items.indexOf(it),1);box.remove();recent.delete(it.code);count();};
+  box.querySelector('button').onclick=()=>{if(busy)return;items.splice(items.indexOf(it),1);box.remove();seen.delete(it.code);count();};
   it.box=box;$('list').prepend(box);
 }
+function lockDup(it){
+  it.dup=true;it.box.querySelectorAll('input,select').forEach(i=>i.disabled=true);
+  mark(it,'ເລກອໍເດີ້ຊ້ຳ ບັນທຶກບໍ່ໄດ້. ກົດລຶບ ແລ້ວສະແກນອັນໃໝ່');
+}
 function count(){
-  $('save').textContent='ບັນທຶກ '+items.length+' ລາຍການ: '+(isReturn?'ຕີກັບ ':'')+sideName();
-  $('save').disabled=!items.length;
+  const n=items.filter(i=>!i.dup).length;
+  $('save').textContent='ບັນທຶກ '+n+' ລາຍການ: '+(isReturn?'ຕີກັບ ':'')+sideName();
+  $('save').disabled=!n;
 }
 function mark(it,text){it.box.classList.toggle('bad',!!text);it.box.querySelector('.err').textContent=text;}
 function check(it,ret){
@@ -294,11 +303,12 @@ function check(it,ret){
 async function saveAll(){
   if(busy)return;
   let bad=0;
-  items.forEach(it=>{const e=check(it,isReturn);mark(it,e);if(e)bad++;});
+  items.filter(i=>!i.dup).forEach(it=>{const e=check(it,isReturn);mark(it,e);if(e)bad++;});
   if(bad)return fail('ຂໍ້ມູນບໍ່ຄົບ '+bad+' ລາຍການ (ຂອບແດງ)');
   busy=true;$('save').disabled=true;
-  let ok=0;const total=items.length;
-  for(const it of [...items]){
+  let ok=0;const todo=items.filter(i=>!i.dup), total=todo.length;
+  let failed=0,first='';
+  for(const it of todo){
     pop('load','ກຳລັງບັນທຶກ...',ok+1+'/'+total);
     try{
       const r=isReturn
@@ -306,10 +316,10 @@ async function saveAll(){
         :await post('addOrder',{type:side,branch:it.branch,trackingCode:it.code,receiverName:it.name.trim(),phone:it.phone,payOrigin:Number(it.o),payDestination:Number(it.d),hasCod:it.hasCod,codAmount:it.hasCod?Number(it.cod):0});
       if(!r.success)throw Error(r.error);
       ok++;if(!isReturn)fresh.add(it.code);items.splice(items.indexOf(it),1);it.box.remove();
-    }catch(e){mark(it,e.message);}
+    }catch(e){failed++;first=first||it.code+': '+e.message;if(/ຊ້ຳ|duplicate/i.test(e.message))lockDup(it);else mark(it,e.message);}
   }
   busy=false;count();
-  if(items.length){const e=items[0].box.querySelector('.err').textContent;fail('ສຳເລັດ '+ok+' | ບໍ່ສຳເລັດ '+items.length+'. '+items[0].code+': '+e,/ຊ້ຳ/.test(e)?'ເລກອໍເດີ້ຊ້ຳ!':'ບັນທຶກບໍ່ຄົບ');}
+  if(failed)fail('ສຳເລັດ '+ok+' | ບໍ່ສຳເລັດ '+failed+'. '+first,/ຊ້ຳ|duplicate/i.test(first)?'ເລກອໍເດີ້ຊ້ຳ!':'ບັນທຶກບໍ່ຄົບ');
   else{pop('ok','ບັນທຶກສຳເລັດ',ok+' ລາຍການ ('+(isReturn?'ຕີກັບ ':'')+sideName()+')');beep(true);}
 }
 show('home');
